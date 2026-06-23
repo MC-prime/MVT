@@ -1,0 +1,118 @@
+/* static/css/style.css
+   Custom styles for the Real Estate Platform.
+   Supplements Bootstrap 5 with property-specific styles.
+ */
+
+/* ============================================================
+   PROPERTY CARD HOVER EFFECT
+   Adds a subtle lift effect when hovering over property cards.
+   ============================================================ */
+.property-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.property-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+/* ============================================================
+   GENERAL CARD HOVER
+   Generic hover effect for category and tool cards.
+   ============================================================ */
+.hover-shadow:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.12) !important;
+}
+
+/* ============================================================
+   STAR RATING DISPLAY
+   Styles for the star rating display in reviews.
+   ============================================================ */
+.star-rating {
+    color: #ffc107;
+    letter-spacing: 2px;
+}
+
+/* ============================================================
+   MAP CONTAINER
+   Ensure map containers have a minimum height.
+   ============================================================ */
+#map {
+    min-height: 350px;
+    z-index: 0;
+}
+
+/* ============================================================
+   FAVORITE BUTTON ANIMATION
+   Smooth heart icon toggle animation.
+   ============================================================ */
+.favorite-btn {
+    transition: transform 0.2s ease;
+}
+
+.favorite-btn:hover {
+    transform: scale(1.2);
+}
+
+/* ============================================================
+   CAROUSEL IMAGE FIT
+   Ensure carousel images cover their containers properly.
+   ============================================================ */
+.carousel-item img {
+    object-fit: cover;
+}
+
+/* ============================================================
+   NOTIFICATION UNREAD HIGHLIGHT
+   Visual indicator for unread notifications.
+   ============================================================ */
+.list-group-item-light {
+    background-color: #f8f9fa !important;
+}
+
+/* ============================================================
+   CONVERSATION MESSAGE BUBBLES
+   Chat-style message layout for the messaging system.
+   ============================================================ */
+.msg-sent {
+    background-color: #0d6efd;
+    color: white;
+    border-radius: 15px 15px 0 15px;
+    padding: 10px 15px;
+    max-width: 70%;
+}
+
+.msg-received {
+    background-color: #f1f1f1;
+    border-radius: 15px 15px 15px 0;
+    padding: 10px 15px;
+    max-width: 70%;
+}
+
+/* ============================================================
+   DASHBOARD STAT CARDS
+   Consistent styling for dashboard metric cards.
+   ============================================================ */
+.card .display-4,
+.card .display-6 {
+    opacity: 0.9;
+}
+
+/* ============================================================
+   RESPONSIVE ADJUSTMENTS
+   Mobile-friendly tweaks for smaller screens.
+   ============================================================ */
+@media (max-width: 768px) {
+    .display-4 {
+        font-size: 2rem;
+    }
+
+    .carousel-item img {
+        height: 250px !important;
+    }
+
+    #map {
+        min-height: 250px;
+    }
+}

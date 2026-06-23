@@ -1,0 +1,39 @@
+{# properties/templates/properties/upload_document.html #}
+{# Page for uploading legal documents for a property. #}
+{% extends 'properties/base.html' %}
+
+{% block title %}Upload Document - Real Estate Platform{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-secondary text-white">
+                <h4 class="mb-0"><i class="bi bi-upload"></i> Upload Document</h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="alert alert-light border mb-3">
+                    <strong>Property:</strong> {{ property.title }}
+                </div>
+
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <div class="text-danger small">{{ field.errors }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-upload"></i> Upload
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

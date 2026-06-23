@@ -1,0 +1,50 @@
+{# properties/templates/properties/book_appointment.html #}
+{# Page for booking a property visit appointment. #}
+{% extends 'properties/base.html' %}
+
+{% block title %}Book Visit - Real Estate Platform{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="bi bi-calendar-check"></i> Schedule a Visit</h4>
+            </div>
+            <div class="card-body p-4">
+                <!-- Property summary -->
+                <div class="alert alert-light border mb-4">
+                    <h5>{{ property.title }}</h5>
+                    <p class="text-muted mb-0">
+                        <i class="bi bi-geo-alt"></i> {{ property.location }}, {{ property.city }}
+                    </p>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Preferred Date</label>
+                        {{ form.date }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Preferred Time</label>
+                        {{ form.time }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Notes (optional)</label>
+                        {{ form.notes }}
+                    </div>
+
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Request Visit
+                        </button>
+                        <a href="{% url 'properties:property_detail' property.pk %}"
+                           class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

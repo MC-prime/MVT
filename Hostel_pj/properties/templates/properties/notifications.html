@@ -1,0 +1,52 @@
+{# properties/templates/properties/notifications.html #}
+{# Notification center - lists all user notifications. #}
+{% extends 'properties/base.html' %}
+
+{% block title %}Notifications - Real Estate Platform{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-bell"></i> Notifications</h2>
+    <a href="{% url 'properties:mark_all_read' %}" class="btn btn-outline-primary">
+        <i class="bi bi-check-all"></i> Mark All as Read
+    </a>
+</div>
+
+<div class="list-group">
+    {% for notif in notifications %}
+    <a href="{% url 'properties:mark_notification_read' notif.pk %}"
+       class="list-group-item list-group-item-action {% if not notif.is_read %}list-group-item-light border-start border-primary border-3{% endif %}">
+        <div class="d-flex justify-content-between">
+            <div>
+                <h6 class="mb-1">
+                    {% if notif.notification_type == 'appointment' %}
+                    <i class="bi bi-calendar text-success"></i>
+                    {% elif notif.notification_type == 'message' %}
+                    <i class="bi bi-envelope text-primary"></i>
+                    {% elif notif.notification_type == 'listing_approved' %}
+                    <i class="bi bi-check-circle text-success"></i>
+                    {% elif notif.notification_type == 'listing_rejected' %}
+                    <i class="bi bi-x-circle text-danger"></i>
+                    {% elif notif.notification_type == 'review' %}
+                    <i class="bi bi-star text-warning"></i>
+                    {% elif notif.notification_type == 'property_match' %}
+                    <i class="bi bi-house text-info"></i>
+                    {% else %}
+                    <i class="bi bi-info-circle text-secondary"></i>
+                    {% endif %}
+                    {{ notif.title }}
+                </h6>
+                <p class="mb-1 text-muted">{{ notif.message }}</p>
+            </div>
+            <small class="text-muted">{{ notif.created_at|timesince }} ago</small>
+        </div>
+    </a>
+    {% empty %}
+    <div class="text-center py-5">
+        <i class="bi bi-bell display-1 text-muted"></i>
+        <h5 class="mt-3">No notifications</h5>
+        <p class="text-muted">You're all caught up!</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

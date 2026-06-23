@@ -1,0 +1,199 @@
+{# properties/templates/properties/base.html #}
+{# Base template that all other templates extend from. #}
+{# Contains: navbar, messages, footer, and block structure. #}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Real Estate Platform{% endblock %}</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="/static/css/style.css" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ============================================================
+     NAVIGATION BAR
+     Responsive navbar with logo, search, and user menu.
+     Shows different links based on user role and auth status.
+     ============================================================ -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{% url 'properties:home' %}">
+            <i class="bi bi-building"></i> RealEstate
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <!-- Main navigation links -->
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'properties:property_list' %}">
+                        <i class="bi bi-search"></i> Properties
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'properties:mortgage_calculator' %}">
+                        <i class="bi bi-calculator"></i> Mortgage Calc
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'properties:currency_converter' %}">
+                        <i class="bi bi-currency-exchange"></i> Currency
+                    </a>
+                </li>
+                {% if user.is_authenticated and user.profile.is_agent %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'properties:agent_dashboard' %}">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                </li>
+                {% endif %}
+                {% if user.is_authenticated and user.profile.is_admin_user %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'properties:admin_dashboard' %}">
+                        <i class="bi bi-shield-lock"></i> Admin
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+
+            <!-- User menu (right side) -->
+            <ul class="navbar-nav">
+                {% if user.is_authenticated %}
+                <!-- Notification bell with unread count badge -->
+                <li class="nav-item">
+                    <a class="nav-link position-relative" href="{% url 'properties:notifications' %}">
+                        <i class="bi bi-bell"></i>
+                        {% if unread_notifications > 0 %}
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                            {{ unread_notifications }}
+                        </span>
+                        {% endif %}
+                    </a>
+                </li>
+                <!-- Message inbox with unread count -->
+                <li class="nav-item">
+                    <a class="nav-link position-relative" href="{% url 'properties:inbox' %}">
+                        <i class="bi bi-envelope"></i>
+                        {% if unread_messages > 0 %}
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning">
+                            {{ unread_messages }}
+                        </span>
+                        {% endif %}
+                    </a>
+                </li>
+                <!-- User dropdown menu -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i> {{ user.first_name|default:user.username }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{% url 'properties:profile' %}">
+                            <i class="bi bi-person"></i> My Profile
+                        </a></li>
+                        <li><a class="dropdown-item" href="{% url 'properties:favorites' %}">
+                            <i class="bi bi-heart"></i> My Favorites
+                        </a></li>
+                        <li><a class="dropdown-item" href="{% url 'properties:manage_appointments' %}">
+                            <i class="bi bi-calendar"></i> My Appointments
+                        </a></li>
+                        <li><a class="dropdown-item" href="{% url 'properties:compare' %}">
+                            <i class="bi bi-arrow-left-right"></i> Compare
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{% url 'properties:logout' %}">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </a></li>
+                    </ul>
+                </li>
+                {% else %}
+                <!-- Guest menu: login/register -->
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'properties:login' %}">
+                        <i class="bi bi-box-arrow-in-right"></i> Login
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'properties:register' %}">
+                        <i class="bi bi-person-plus"></i> Register
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- ============================================================
+     MESSAGE ALERTS
+     Displays Django messages framework notifications (success, error, etc.)
+     ============================================================ -->
+<div class="container mt-3">
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+</div>
+
+<!-- ============================================================
+     MAIN CONTENT BLOCK
+     Each page template fills this block with its content.
+     ============================================================ -->
+<main class="container my-4">
+    {% block content %}{% endblock %}
+</main>
+
+<!-- ============================================================
+     FOOTER
+     Site-wide footer with links and copyright.
+     ============================================================ -->
+<footer class="bg-dark text-light py-4 mt-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <h5><i class="bi bi-building"></i> RealEstate</h5>
+                <p class="text-muted">Find your dream property with us. Browse thousands of listings across the country.</p>
+            </div>
+            <div class="col-md-4">
+                <h5>Quick Links</h5>
+                <ul class="list-unstyled">
+                    <li><a href="{% url 'properties:property_list' %}" class="text-muted">Browse Properties</a></li>
+                    <li><a href="{% url 'properties:mortgage_calculator' %}" class="text-muted">Mortgage Calculator</a></li>
+                    <li><a href="{% url 'properties:currency_converter' %}" class="text-muted">Currency Converter</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h5>Contact</h5>
+                <p class="text-muted">
+                    <i class="bi bi-envelope"></i> info@realestate.com<br>
+                    <i class="bi bi-phone"></i> +237 000 000 000
+                </p>
+            </div>
+        </div>
+        <hr>
+        <p class="text-center text-muted mb-0">&copy; 2026 RealEstate. All rights reserved.</p>
+    </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Custom JS -->
+<script src="/static/js/main.js"></script>
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

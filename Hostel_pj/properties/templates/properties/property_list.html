@@ -1,0 +1,161 @@
+{# properties/templates/properties/property_list.html #}
+{# Property listing page with search filters and results grid. #}
+{% extends 'properties/base.html' %}
+{% load property_tags %}
+
+{% block title %}Properties - Real Estate Platform{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- ============================================================
+         SEARCH FILTERS SIDEBAR
+         Left panel with all search and filter controls.
+         ============================================================ -->
+    <div class="col-lg-3 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-funnel"></i> Filters</h5>
+            </div>
+            <div class="card-body">
+                <form method="GET" action="{% url 'properties:property_list' %}">
+                    {% for field in search_form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">{{ field.label }}</label>
+                        {{ field }}
+                    </div>
+                    {% endfor %}
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Apply Filters
+                    </button>
+                    <a href="{% url 'properties:property_list' %}"
+                       class="btn btn-outline-secondary w-100 mt-2">
+                        Clear All
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         PROPERTY RESULTS GRID
+         Displays filtered property listings in card format.
+         ============================================================ -->
+    <div class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Properties ({{ total_results }} results)</h2>
+        </div>
+
+        <div class="row g-4">
+            {% for property in page_obj %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm property-card">
+                    <!-- Property image -->
+                    {% if property.primary_image %}
+                    <img src="{{ property.primary_image.image.url }}"
+                         class="card-img-top" alt="{{ property.title }}"
+                         style="height: 200px; object-fit: cover;">
+                    {% else %}
+                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center"
+                         style="height: 200px;">
+                        <i class="bi bi-image display-4 text-muted"></i>
+                    </div>
+                    {% endif %}
+
+                    <div class="card-body">
+                        <!-- Status and type badges -->
+                        <div class="mb-2">
+                            <span class="badge {% if property.status == 'available' %}bg-success{% elif property.status == 'sold' %}bg-danger{% else %}bg-warning{% endif %}">
+                                {{ property.get_status_display }}
+                            </span>
+                            {% if property.is_for_rent %}
+                            <span class="badge bg-info">Rent</span>
+                            {% endif %}
+                            {% if property.property_type %}
+                            <span class="badge bg-secondary">{{ property.property_type }}</span>
+                            {% endif %}
+                        </div>
+
+                        <h5 class="card-title">
+                            <a href="{% url 'properties:property_detail' property.pk %}"
+                               class="text-decoration-none text-dark">
+                                {{ property.title|truncatewords:8 }}
+                            </a>
+                        </h5>
+
+                        <p class="text-muted small">
+                            <i class="bi bi-geo-alt"></i> {{ property.city }}, {{ property.country }}
+                        </p>
+
+                        <!-- Specs row -->
+                        <div class="d-flex gap-3 text-muted small">
+                            <span><i class="bi bi-door-open"></i> {{ property.bedrooms }}</span>
+                            <span><i class="bi bi-droplet"></i> {{ property.bathrooms }}</span>
+                            <span><i class="bi bi-rulers"></i> {{ property.area_sqm }}m²</span>
+                        </div>
+
+                        <!-- Rating -->
+                        {% if property.average_rating > 0 %}
+                        <div class="mt-2 small">
+                            <span class="text-warning">{{ property.average_rating|star_rating }}</span>
+                            <span class="text-muted">({{ property.reviews.count }})</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="text-primary mb-0">
+                            {% if property.is_for_rent %}{{ property.price|currency }} FCFA/mo{% else %}{{ property.price|currency }} FCFA{% endif %}
+                        </h5>
+                        {% if user.is_authenticated %}
+                        <button class="btn btn-sm btn-outline-danger favorite-btn"
+                                data-property-id="{{ property.pk }}">
+                            <i class="bi bi-heart{% if property.pk in user_favorites %} fill{% endif %}"></i>
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="bi bi-search display-1 text-muted"></i>
+                <h3 class="mt-3">No properties found</h3>
+                <p class="text-muted">Try adjusting your search filters.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- ============================================================
+             PAGINATION
+             Navigate between pages of results.
+             ============================================================ -->
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}&{{ request.GET.urlencode }}">
+                        &laquo; Previous
+                    </a>
+                </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                        Next &raquo;
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

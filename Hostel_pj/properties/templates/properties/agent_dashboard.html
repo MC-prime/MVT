@@ -1,0 +1,157 @@
+{# properties/templates/properties/agent_dashboard.html #}
+{# Agent/Owner dashboard showing listings, stats, and inquiries. #}
+{% extends 'properties/base.html' %}
+{% load property_tags %}
+
+{% block title %}Agent Dashboard - Real Estate Platform{% endblock %}
+
+{% block content %}
+<h2><i class="bi bi-speedometer2"></i> Agent Dashboard</h2>
+<hr>
+
+<!-- ============================================================
+     STATISTICS CARDS
+     Quick overview of agent's performance metrics.
+     ============================================================ -->
+<div class="row g-4 mb-5">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white shadow">
+            <div class="card-body text-center">
+                <i class="bi bi-building display-4"></i>
+                <h3 class="mt-2">{{ my_properties|length }}</h3>
+                <p class="mb-0">My Listings</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white shadow">
+            <div class="card-body text-center">
+                <i class="bi bi-eye display-4"></i>
+                <h3 class="mt-2">{{ total_views }}</h3>
+                <p class="mb-0">Total Views</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white shadow">
+            <div class="card-body text-center">
+                <i class="bi bi-heart display-4"></i>
+                <h3 class="mt-2">{{ total_favorites }}</h3>
+                <p class="mb-0">Favorites</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white shadow">
+            <div class="card-body text-center">
+                <i class="bi bi-envelope display-4"></i>
+                <h3 class="mt-2">{{ total_inquiries }}</h3>
+                <p class="mb-0">Inquiries</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- ============================================================
+         MY LISTINGS TABLE
+         ============================================================ -->
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-building"></i> My Listings</h5>
+                <a href="{% url 'properties:property_create' %}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-plus"></i> Add New
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Property</th>
+                            <th>Status</th>
+                            <th>Approved</th>
+                            <th>Views</th>
+                            <th>Favorites</th>
+                            <th>Inquiries</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for prop in my_properties %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'properties:property_detail' prop.pk %}">
+                                    {{ prop.title|truncatewords:5 }}
+                                </a>
+                            </td>
+                            <td>
+                                <span class="badge {% if prop.status == 'available' %}bg-success{% else %}bg-secondary{% endif %}">
+                                    {{ prop.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if prop.is_approved %}
+                                <span class="badge bg-success">Approved</span>
+                                {% else %}
+                                <span class="badge bg-warning">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ prop.view_count }}</td>
+                            <td>{{ prop.favorite_count }}</td>
+                            <td>{{ prop.inquiry_count }}</td>
+                            <td>
+                                <a href="{% url 'properties:property_edit' prop.pk %}"
+                                   class="btn btn-sm btn-outline-primary">Edit</a>
+                                <a href="{% url 'properties:property_analytics' prop.pk %}"
+                                   class="btn btn-sm btn-outline-info">Stats</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                No listings yet. <a href="{% url 'properties:property_create' %}">Create your first listing!</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         PENDING APPOINTMENTS
+         ============================================================ -->
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-calendar"></i> Pending Visits</h5>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for apt in pending_appointments %}
+                <div class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <strong>{{ apt.user.get_full_name|default:apt.user.username }}</strong>
+                            <br>
+                            <small>{{ apt.property.title|truncatewords:4 }}</small>
+                        </div>
+                        <div>
+                            <small class="text-muted">{{ apt.date|date:"M d" }}</small>
+                            <br>
+                            <a href="{% url 'properties:update_appointment' apt.pk 'confirm' %}"
+                               class="btn btn-sm btn-success">Confirm</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="list-group-item text-center text-muted py-4">
+                    No pending appointments
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
