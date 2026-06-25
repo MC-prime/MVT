@@ -1,178 +1,60 @@
-{# properties/templates/properties/property_form.html #}
-{# Create/Edit property listing form with image upload support. #}
+{# property_form.html — Create/Edit listing with image upload #}
 {% extends 'properties/base.html' %}
-
-{% block title %}{{ action }} Property - Real Estate Platform{% endblock %}
-
+{% block title %}{{ action }} Property{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-lg-10">
-        <div class="card shadow">
-            <div class="card-header bg-primary text-white">
-                <h4 class="mb-0">
-                    <i class="bi bi-building"></i> {{ action }} Property Listing
-                </h4>
-            </div>
-            <div class="card-body p-4">
-                <form method="POST" enctype="multipart/form-data">
-                    {% csrf_token %}
-
-                    <!-- ============================================================
-                         BASIC INFORMATION SECTION
-                         Title, description, type, price.
-                         ============================================================ -->
-                    <h5 class="border-bottom pb-2 mb-3">
-                        <i class="bi bi-info-circle"></i> Basic Information
-                    </h5>
-                    <div class="row">
-                        <div class="col-md-8 mb-3">
-                            <label class="form-label fw-bold">Title</label>
-                            {{ form.title }}
-                            {% if form.title.errors %}
-                            <div class="text-danger small">{{ form.title.errors }}</div>
-                            {% endif %}
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <label class="form-label fw-bold">Property Type</label>
-                            {{ form.property_type }}
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Description</label>
-                        {{ form.description }}
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-4 mb-3">
-                            <label class="form-label fw-bold">Price (FCFA)</label>
-                            {{ form.price }}
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <label class="form-label fw-bold">For Rent?</label>
-                            <div class="form-check mt-2">
-                                {{ form.is_for_rent }}
-                                <label class="form-check-label">Yes, this is a rental listing</label>
-                            </div>
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <label class="form-label fw-bold">Status</label>
-                            {{ form.status }}
-                        </div>
-                    </div>
-
-                    <!-- ============================================================
-                         LOCATION SECTION
-                         Address, city, country, coordinates.
-                         ============================================================ -->
-                    <h5 class="border-bottom pb-2 mb-3 mt-4">
-                        <i class="bi bi-geo-alt"></i> Location
-                    </h5>
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label fw-bold">Address / Area</label>
-                            {{ form.location }}
-                        </div>
-                        <div class="col-md-3 mb-3">
-                            <label class="form-label fw-bold">City</label>
-                            {{ form.city }}
-                        </div>
-                        <div class="col-md-3 mb-3">
-                            <label class="form-label fw-bold">Country</label>
-                            {{ form.country }}
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label fw-bold">Latitude</label>
-                            {{ form.latitude }}
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label fw-bold">Longitude</label>
-                            {{ form.longitude }}
-                        </div>
-                    </div>
-
-                    <!-- ============================================================
-                         SPECIFICATIONS SECTION
-                         Bedrooms, bathrooms, area, amenities.
-                         ============================================================ -->
-                    <h5 class="border-bottom pb-2 mb-3 mt-4">
-                        <i class="bi bi-rulers"></i> Specifications
-                    </h5>
-                    <div class="row">
-                        <div class="col-md-3 mb-3">
-                            <label class="form-label fw-bold">Bedrooms</label>
-                            {{ form.bedrooms }}
-                        </div>
-                        <div class="col-md-3 mb-3">
-                            <label class="form-label fw-bold">Bathrooms</label>
-                            {{ form.bathrooms }}
-                        </div>
-                        <div class="col-md-3 mb-3">
-                            <label class="form-label fw-bold">Area (m²)</label>
-                            {{ form.area_sqm }}
-                        </div>
-                        <div class="col-md-3 mb-3">
-                            <label class="form-label fw-bold">Amenities</label>
-                            {{ form.amenities_input }}
-                            <div class="form-text">Separate with commas</div>
-                        </div>
-                    </div>
-
-                    <!-- ============================================================
-                         IMAGE UPLOAD SECTION
-                         Upload multiple property images.
-                         ============================================================ -->
-                    <h5 class="border-bottom pb-2 mb-3 mt-4">
-                        <i class="bi bi-images"></i> Images
-                    </h5>
-                    {{ image_formset.management_form }}
-                    <div id="image-formset">
-                        {% for image_form in image_formset %}
-                        <div class="card mb-3">
-                            <div class="card-body">
-                                <div class="row">
-                                    <div class="col-md-6 mb-3">
-                                        <label class="form-label fw-bold">Image</label>
-                                        {{ image_form.image }}
-                                    </div>
-                                    <div class="col-md-3 mb-3">
-                                        <label class="form-label fw-bold">Caption</label>
-                                        {{ image_form.caption }}
-                                    </div>
-                                    <div class="col-md-1 mb-3">
-                                        <label class="form-label fw-bold">Primary</label>
-                                        <div>{{ image_form.is_primary }}</div>
-                                    </div>
-                                    <div class="col-md-1 mb-3">
-                                        <label class="form-label fw-bold">Order</label>
-                                        {{ image_form.order }}
-                                    </div>
-                                    <div class="col-md-1 mb-3 d-flex align-items-end">
-                                        {{ image_form.DELETE }}
-                                    </div>
-                                </div>
-                                {{ image_form.id }}
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-
-                    <!-- Submit buttons -->
-                    <div class="d-flex gap-3 mt-4">
-                        <button type="submit" class="btn btn-primary btn-lg flex-grow-1">
-                            <i class="bi bi-check-circle"></i> {{ action }} Property
-                        </button>
-                        <a href="{% url 'properties:property_list' %}"
-                           class="btn btn-outline-secondary btn-lg">
-                            Cancel
-                        </a>
-                    </div>
-                </form>
-            </div>
-        </div>
+<div class="row justify-content-center"><div class="col-lg-10">
+<div class="card shadow"><div class="card-header bg-primary text-white"><h4 class="mb-0"><i class="bi bi-building"></i> {{ action }} Property</h4></div>
+<div class="card-body p-4">
+<form method="POST" enctype="multipart/form-data">{% csrf_token %}
+    <h5 class="border-bottom pb-2 mb-3"><i class="bi bi-info-circle"></i> Basic Info</h5>
+    <div class="row">
+        <div class="col-md-8 mb-3"><label class="form-label fw-bold">Title</label>{{ form.title }}</div>
+        <div class="col-md-4 mb-3"><label class="form-label fw-bold">Type</label>{{ form.property_type }}</div>
     </div>
-</div>
+    <div class="mb-3"><label class="form-label fw-bold">Description</label>{{ form.description }}</div>
+    <div class="row">
+        <div class="col-md-4 mb-3"><label class="form-label fw-bold">Price (FCFA)</label>{{ form.price }}</div>
+        <div class="col-md-4 mb-3"><label class="form-label fw-bold">For Rent?</label><div class="form-check mt-2">{{ form.is_for_rent }} <label class="form-check-label">Yes, rental</label></div></div>
+        <div class="col-md-4 mb-3"><label class="form-label fw-bold">Status</label>{{ form.status }}</div>
+    </div>
+
+    <h5 class="border-bottom pb-2 mb-3 mt-4"><i class="bi bi-geo-alt"></i> Location</h5>
+    <div class="row">
+        <div class="col-md-6 mb-3"><label class="form-label fw-bold">Address</label>{{ form.location }}</div>
+        <div class="col-md-3 mb-3"><label class="form-label fw-bold">City</label>{{ form.city }}</div>
+        <div class="col-md-3 mb-3"><label class="form-label fw-bold">Country</label>{{ form.country }}</div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3"><label class="form-label fw-bold">Latitude</label>{{ form.latitude }}</div>
+        <div class="col-md-6 mb-3"><label class="form-label fw-bold">Longitude</label>{{ form.longitude }}</div>
+    </div>
+
+    <h5 class="border-bottom pb-2 mb-3 mt-4"><i class="bi bi-rulers"></i> Specifications</h5>
+    <div class="row">
+        <div class="col-md-3 mb-3"><label class="form-label fw-bold">Bedrooms</label>{{ form.bedrooms }}</div>
+        <div class="col-md-3 mb-3"><label class="form-label fw-bold">Bathrooms</label>{{ form.bathrooms }}</div>
+        <div class="col-md-3 mb-3"><label class="form-label fw-bold">Area (m²)</label>{{ form.area_sqm }}</div>
+        <div class="col-md-3 mb-3"><label class="form-label fw-bold">Amenities</label>{{ form.amenities_input }}<div class="form-text">Comma-separated</div></div>
+    </div>
+
+    <h5 class="border-bottom pb-2 mb-3 mt-4"><i class="bi bi-images"></i> Images</h5>
+    {{ image_formset.management_form }}
+    {% for img in image_formset %}
+    <div class="card mb-2"><div class="card-body"><div class="row align-items-center">
+        <div class="col-md-5 mb-2">{{ img.image }}</div>
+        <div class="col-md-3 mb-2">{{ img.caption }}</div>
+        <div class="col-md-1 mb-2">{{ img.is_primary }}<small> Pri</small></div>
+        <div class="col-md-1 mb-2">{{ img.order }}</div>
+        <div class="col-md-1 mb-2">{{ img.DELETE }}</div>
+        {{ img.id }}
+    </div></div></div>
+    {% endfor %}
+
+    <div class="d-flex gap-3 mt-4">
+        <button type="submit" class="btn btn-primary btn-lg flex-grow-1"><i class="bi bi-check-circle"></i> {{ action }}</button>
+        <a href="{% url 'properties:property_list' %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+    </div>
+</form>
+</div></div>
+</div></div>
 {% endblock %}

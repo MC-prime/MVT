@@ -1,77 +1,20 @@
-{# properties/templates/properties/manage_appointments.html #}
-{# Manage property visit appointments (agent sees incoming, buyer sees their own). #}
+{# manage_appointments.html #}
 {% extends 'properties/base.html' %}
-
-{% block title %}My Appointments - Real Estate Platform{% endblock %}
-
+{% block title %}Appointments{% endblock %}
 {% block content %}
-<h2><i class="bi bi-calendar"></i> My Appointments</h2>
-<hr>
-
-<div class="table-responsive">
-    <table class="table table-hover">
-        <thead class="table-dark">
-            <tr>
-                <th>Property</th>
-                <th>{% if user.profile.is_agent %}Requested By{% else %}Agent{% endif %}</th>
-                <th>Date</th>
-                <th>Time</th>
-                <th>Status</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for apt in appointments %}
-            <tr>
-                <td>
-                    <a href="{% url 'properties:property_detail' apt.property.pk %}">
-                        {{ apt.property.title|truncatewords:5 }}
-                    </a>
-                </td>
-                <td>
-                    {% if user.profile.is_agent %}
-                        {{ apt.user.get_full_name|default:apt.user.username }}
-                    {% else %}
-                        {{ apt.property.owner.get_full_name|default:apt.property.owner.username }}
-                    {% endif %}
-                </td>
-                <td>{{ apt.date|date:"M d, Y" }}</td>
-                <td>{{ apt.time|time:"H:i" }}</td>
-                <td>
-                    <span class="badge
-                        {% if apt.status == 'confirmed' %}bg-success
-                        {% elif apt.status == 'cancelled' %}bg-danger
-                        {% elif apt.status == 'completed' %}bg-info
-                        {% else %}bg-warning{% endif %}">
-                        {{ apt.get_status_display }}
-                    </span>
-                </td>
-                <td>
-                    {% if user.profile.is_agent and apt.status == 'pending' %}
-                    <form method="POST" action="{% url 'properties:update_appointment' apt.pk 'confirm' %}" class="d-inline">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-sm btn-success">Confirm</button>
-                    </form>
-                    <form method="POST" action="{% url 'properties:update_appointment' apt.pk 'cancel' %}" class="d-inline">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-sm btn-danger">Cancel</button>
-                    </form>
-                    {% elif user.profile.is_agent and apt.status == 'confirmed' %}
-                    <form method="POST" action="{% url 'properties:update_appointment' apt.pk 'complete' %}" class="d-inline">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-sm btn-info">Complete</button>
-                    </form>
-                    {% endif %}
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="6" class="text-center text-muted py-4">
-                    No appointments found.
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
+<h2><i class="bi bi-calendar"></i> My Appointments</h2><hr>
+<div class="table-responsive"><table class="table table-hover"><thead class="table-dark"><tr>
+    <th>Property</th><th>{% if user.profile.is_agent %}Requested By{% else %}Agent{% endif %}</th><th>Date</th><th>Time</th><th>Status</th><th>Actions</th>
+</tr></thead><tbody>{% for a in appointments %}<tr>
+    <td><a href="{% url 'properties:property_detail' a.property.pk %}">{{ a.property.title|truncatewords:5 }}</a></td>
+    <td>{% if user.profile.is_agent %}{{ a.user.get_full_name|default:a.user.username }}{% else %}{{ a.property.owner.get_full_name|default:a.property.owner.username }}{% endif %}</td>
+    <td>{{ a.date|date:"M d, Y" }}</td><td>{{ a.time|time:"H:i" }}</td>
+    <td><span class="badge {% if a.status == 'confirmed' %}bg-success{% elif a.status == 'cancelled' %}bg-danger{% elif a.status == 'completed' %}bg-info{% else %}bg-warning{% endif %}">{{ a.get_status_display }}</span></td>
+    <td>{% if user.profile.is_agent and a.status == 'pending' %}
+        <form method="POST" action="{% url 'properties:update_appointment' a.pk 'confirm' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-success">Confirm</button></form>
+        <form method="POST" action="{% url 'properties:update_appointment' a.pk 'cancel' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-danger">Cancel</button></form>
+    {% elif user.profile.is_agent and a.status == 'confirmed' %}
+        <form method="POST" action="{% url 'properties:update_appointment' a.pk 'complete' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-info">Done</button></form>
+    {% endif %}</td>
+</tr>{% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No appointments.</td></tr>{% endfor %}</tbody></table></div>
 {% endblock %}

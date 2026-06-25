@@ -1,109 +1,34 @@
-{# properties/templates/properties/profile.html #}
-{# User profile page showing account info, role, and related data. #}
+{# profile.html — User profile page #}
 {% extends 'properties/base.html' %}
 {% load property_tags %}
-
-{% block title %}My Profile - Real Estate Platform{% endblock %}
-
+{% block title %}My Profile{% endblock %}
 {% block content %}
 <div class="row">
-    <!-- Profile Info Card -->
     <div class="col-lg-4 mb-4">
-        <div class="card shadow">
-            <div class="card-body text-center p-4">
-                {% if profile.avatar %}
-                <img src="{{ profile.avatar.url }}"
-                     class="rounded-circle mb-3" alt="Avatar"
-                     style="width: 120px; height: 120px; object-fit: cover;">
-                {% else %}
-                <div class="rounded-circle bg-primary d-inline-flex align-items-center justify-content-center mb-3"
-                     style="width: 120px; height: 120px;">
-                    <i class="bi bi-person text-white display-4"></i>
-                </div>
-                {% endif %}
-
-                <h4>{{ user.get_full_name|default:user.username }}</h4>
-                <span class="badge bg-primary mb-2">{{ profile.get_role_display }}</span>
-                {% if profile.is_verified %}
-                <span class="badge bg-success mb-2">
-                    <i class="bi bi-check-circle"></i> Verified
-                </span>
-                {% endif %}
-
-                <hr>
-                <div class="text-start">
-                    <p><i class="bi bi-envelope"></i> {{ user.email }}</p>
-                    {% if profile.phone %}
-                    <p><i class="bi bi-phone"></i> {{ profile.phone }}</p>
-                    {% endif %}
-                    {% if profile.city %}
-                    <p><i class="bi bi-geo-alt"></i> {{ profile.city }}, {{ profile.country }}</p>
-                    {% endif %}
-                    <p><i class="bi bi-calendar"></i> Joined {{ user.date_joined|date:"M d, Y" }}</p>
-                    {% if profile.bio %}
-                    <p><i class="bi bi-info-circle"></i> {{ profile.bio }}</p>
-                    {% endif %}
-                </div>
-
-                <a href="{% url 'properties:edit_profile' %}" class="btn btn-outline-primary w-100 mt-3">
-                    <i class="bi bi-pencil"></i> Edit Profile
-                </a>
+        <div class="card shadow"><div class="card-body text-center p-4">
+            {% if profile.avatar %}<img src="{{ profile.avatar.url }}" class="rounded-circle mb-3" style="width:120px;height:120px;object-fit:cover">
+            {% else %}<div class="rounded-circle bg-primary d-inline-flex align-items-center justify-content-center mb-3" style="width:120px;height:120px"><i class="bi bi-person text-white display-4"></i></div>{% endif %}
+            <h4>{{ user.get_full_name|default:user.username }}</h4>
+            <span class="badge bg-primary mb-2">{{ profile.get_role_display }}</span>
+            {% if profile.is_verified %}<span class="badge bg-success"><i class="bi bi-check-circle"></i> Verified</span>{% endif %}
+            <hr>
+            <div class="text-start">
+                <p><i class="bi bi-envelope"></i> {{ user.email }}</p>
+                {% if profile.phone %}<p><i class="bi bi-phone"></i> {{ profile.phone }}</p>{% endif %}
+                {% if profile.city %}<p><i class="bi bi-geo-alt"></i> {{ profile.city }}, {{ profile.country }}</p>{% endif %}
+                <p><i class="bi bi-calendar"></i> Joined {{ user.date_joined|date:"M d, Y" }}</p>
+                {% if profile.bio %}<p>{{ profile.bio }}</p>{% endif %}
             </div>
-        </div>
+            <a href="{% url 'properties:edit_profile' %}" class="btn btn-outline-primary w-100 mt-3"><i class="bi bi-pencil"></i> Edit Profile</a>
+        </div></div>
     </div>
-
-    <!-- Right Column: Listings / Favorites -->
     <div class="col-lg-8">
-        <!-- Agent's Property Listings -->
         {% if agent_properties %}
-        <div class="card shadow mb-4">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0"><i class="bi bi-building"></i> My Listings</h5>
-            </div>
-            <div class="card-body">
-                {% for prop in agent_properties %}
-                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
-                    <div>
-                        <a href="{% url 'properties:property_detail' prop.pk %}" class="text-decoration-none">
-                            <strong>{{ prop.title|truncatewords:6 }}</strong>
-                        </a>
-                        <br>
-                        <small class="text-muted">{{ prop.city }} - {{ prop.price|currency }} FCFA</small>
-                    </div>
-                    <div>
-                        <span class="badge {% if prop.is_approved %}bg-success{% else %}bg-warning{% endif %}">
-                            {% if prop.is_approved %}Approved{% else %}Pending{% endif %}
-                        </span>
-                    </div>
-                </div>
-                {% endfor %}
-                <a href="{% url 'properties:agent_dashboard' %}" class="btn btn-sm btn-primary mt-3">
-                    View All Listings
-                </a>
-            </div>
-        </div>
-        {% endif %}
-
-        <!-- User's Favorites -->
-        <div class="card shadow">
-            <div class="card-header bg-danger text-white">
-                <h5 class="mb-0"><i class="bi bi-heart"></i> My Favorites</h5>
-            </div>
-            <div class="card-body">
-                {% for fav in favorites %}
-                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
-                    <div>
-                        <a href="{% url 'properties:property_detail' fav.property.pk %}" class="text-decoration-none">
-                            <strong>{{ fav.property.title|truncatewords:6 }}</strong>
-                        </a>
-                        <br>
-                        <small class="text-muted">{{ fav.property.city }} - {{ fav.property.price|currency }} FCFA</small>
-                    </div>
-                </div>
-                {% empty %}
-                <p class="text-muted">No favorites yet. Browse properties and save the ones you like!</p>
-                {% endfor %}
-            </div>
+        <div class="card shadow mb-4"><div class="card-header bg-primary text-white"><h5 class="mb-0"><i class="bi bi-building"></i> My Listings</h5></div>
+            <div class="card-body">{% for p in agent_properties %}<div class="d-flex justify-content-between border-bottom py-2"><div><a href="{% url 'properties:property_detail' p.pk %}"><strong>{{ p.title|truncatewords:6 }}</strong></a><br><small class="text-muted">{{ p.city }} — {{ p.price|currency }} FCFA</small></div><span class="badge {% if p.is_approved %}bg-success{% else %}bg-warning{% endif %}">{% if p.is_approved %}Live{% else %}Pending{% endif %}</span></div>{% endfor %}</div>
+        </div>{% endif %}
+        <div class="card shadow"><div class="card-header bg-danger text-white"><h5 class="mb-0"><i class="bi bi-heart"></i> Favorites</h5></div>
+            <div class="card-body">{% for f in favorites %}<div class="d-flex justify-content-between border-bottom py-2"><a href="{% url 'properties:property_detail' f.property.pk %}"><strong>{{ f.property.title|truncatewords:6 }}</strong></a><small class="text-muted">{{ f.property.price|currency }} FCFA</small></div>{% empty %}<p class="text-muted">No favorites yet.</p>{% endfor %}</div>
         </div>
     </div>
 </div>

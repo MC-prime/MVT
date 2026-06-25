@@ -1,8 +1,5 @@
 # properties/apps.py
-"""
-App configuration for the properties application.
-Registers signal handlers for automatic profile creation.
-"""
+"""App configuration — registers signal handlers on startup."""
 
 from django.apps import AppConfig
 
@@ -10,8 +7,8 @@ from django.apps import AppConfig
 class PropertiesConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'properties'
-    verbose_name = 'Real Estate Properties'
+    verbose_name = 'Real Estate'
 
     def ready(self):
-        """Import signals when the app is ready."""
-        import properties.signals
+        # Import signals so post_save hooks are registered
+        import properties.signals  # noqa: F401

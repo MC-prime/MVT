@@ -1,49 +1,17 @@
-{# properties/templates/properties/edit_profile.html #}
-{# Profile edit page with user info and profile forms. #}
+{# edit_profile.html #}
 {% extends 'properties/base.html' %}
-
-{% block title %}Edit Profile - Real Estate Platform{% endblock %}
-
+{% block title %}Edit Profile{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="card shadow">
-            <div class="card-header bg-primary text-white">
-                <h4 class="mb-0"><i class="bi bi-pencil"></i> Edit Profile</h4>
-            </div>
-            <div class="card-body p-4">
-                <form method="POST" enctype="multipart/form-data">
-                    {% csrf_token %}
-
-                    <h5 class="mb-3">Account Information</h5>
-                    {% for field in user_form %}
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">{{ field.label }}</label>
-                        {{ field }}
-                        {% if field.errors %}
-                        <div class="text-danger small">{{ field.errors }}</div>
-                        {% endif %}
-                    </div>
-                    {% endfor %}
-
-                    <hr>
-                    <h5 class="mb-3">Profile Information</h5>
-                    {% for field in profile_form %}
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">{{ field.label }}</label>
-                        {{ field }}
-                        {% if field.errors %}
-                        <div class="text-danger small">{{ field.errors }}</div>
-                        {% endif %}
-                    </div>
-                    {% endfor %}
-
-                    <button type="submit" class="btn btn-primary btn-lg w-100 mt-3">
-                        <i class="bi bi-check-circle"></i> Save Changes
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+<div class="row justify-content-center"><div class="col-lg-8">
+<div class="card shadow"><div class="card-header bg-primary text-white"><h4 class="mb-0"><i class="bi bi-pencil"></i> Edit Profile</h4></div>
+<div class="card-body p-4">
+    <form method="POST" enctype="multipart/form-data">{% csrf_token %}
+        <h5>Account</h5>
+        {% for f in user_form %}<div class="mb-3"><label class="form-label fw-bold">{{ f.label }}</label>{{ f }}</div>{% endfor %}
+        <hr><h5>Profile</h5>
+        {% for f in profile_form %}<div class="mb-3"><label class="form-label fw-bold">{{ f.label }}</label>{{ f }}{% if f.errors %}<div class="text-danger small">{{ f.errors }}</div>{% endif %}</div>{% endfor %}
+        <button type="submit" class="btn btn-primary btn-lg w-100 mt-3"><i class="bi bi-check-circle"></i> Save</button>
+    </form>
+</div></div>
+</div></div>
 {% endblock %}

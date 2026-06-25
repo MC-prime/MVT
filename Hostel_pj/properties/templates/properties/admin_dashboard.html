@@ -1,139 +1,55 @@
-{# properties/templates/properties/admin_dashboard.html #}
-{# Admin dashboard showing platform stats, pending approvals, and user management. #}
+{# admin_dashboard.html — Admin panel: stats, pending approvals, user management #}
 {% extends 'properties/base.html' %}
-
-{% block title %}Admin Dashboard - Real Estate Platform{% endblock %}
-
+{% block title %}Admin Dashboard{% endblock %}
 {% block content %}
-<h2><i class="bi bi-shield-lock"></i> Admin Dashboard</h2>
-<hr>
+<h2><i class="bi bi-shield-lock"></i> Admin Dashboard</h2><hr>
 
-<!-- ============================================================
-     PLATFORM STATISTICS
-     ============================================================ -->
 <div class="row g-4 mb-5">
-    <div class="col-md-3">
-        <div class="card bg-primary text-white shadow">
-            <div class="card-body text-center">
-                <i class="bi bi-people display-4"></i>
-                <h3 class="mt-2">{{ stats.total_users }}</h3>
-                <p class="mb-0">Total Users</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card bg-success text-white shadow">
-            <div class="card-body text-center">
-                <i class="bi bi-building display-4"></i>
-                <h3 class="mt-2">{{ stats.approved_properties }}</h3>
-                <p class="mb-0">Approved Listings</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card bg-warning text-dark shadow">
-            <div class="card-body text-center">
-                <i class="bi bi-clock-history display-4"></i>
-                <h3 class="mt-2">{{ stats.pending_properties }}</h3>
-                <p class="mb-0">Pending Approval</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card bg-info text-white shadow">
-            <div class="card-body text-center">
-                <i class="bi bi-person-badge display-4"></i>
-                <h3 class="mt-2">{{ stats.total_agents }}</h3>
-                <p class="mb-0">Active Agents</p>
-            </div>
-        </div>
-    </div>
+    <div class="col-md-3"><div class="card bg-primary text-white shadow text-center p-3"><i class="bi bi-people display-4"></i><h3 class="mt-2">{{ stats.total_users }}</h3><p class="mb-0">Users</p></div></div>
+    <div class="col-md-3"><div class="card bg-success text-white shadow text-center p-3"><i class="bi bi-building display-4"></i><h3 class="mt-2">{{ stats.approved }}</h3><p class="mb-0">Approved Listings</p></div></div>
+    <div class="col-md-3"><div class="card bg-warning text-dark shadow text-center p-3"><i class="bi bi-clock display-4"></i><h3 class="mt-2">{{ stats.pending }}</h3><p class="mb-0">Pending Approval</p></div></div>
+    <div class="col-md-3"><div class="card bg-info text-white shadow text-center p-3"><i class="bi bi-person-badge display-4"></i><h3 class="mt-2">{{ stats.total_agents }}</h3><p class="mb-0">Agents</p></div></div>
 </div>
 
 <div class="row">
-    <!-- ============================================================
-         PENDING LISTING APPROVALS
-         ============================================================ -->
-    <div class="col-lg-8 mb-4">
-        <div class="card shadow">
-            <div class="card-header bg-warning">
-                <h5 class="mb-0"><i class="bi bi-clock"></i> Pending Approvals</h5>
-            </div>
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Property</th>
-                            <th>Owner</th>
-                            <th>Type</th>
-                            <th>Price</th>
-                            <th>City</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for prop in pending_listings %}
-                        <tr>
-                            <td>
-                                <a href="{% url 'properties:property_detail' prop.pk %}">
-                                    {{ prop.title|truncatewords:5 }}
-                                </a>
-                            </td>
-                            <td>{{ prop.owner.username }}</td>
-                            <td>{{ prop.property_type|default:"N/A" }}</td>
-                            <td>{{ prop.price }}</td>
-                            <td>{{ prop.city }}</td>
-                            <td>
-                                <form method="POST" action="{% url 'properties:approve_listing' prop.pk %}" class="d-inline">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn btn-sm btn-success">
-                                        <i class="bi bi-check"></i> Approve
-                                    </button>
-                                </form>
-                                <form method="POST" action="{% url 'properties:reject_listing' prop.pk %}" class="d-inline">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn btn-sm btn-danger">
-                                        <i class="bi bi-x"></i> Reject
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="6" class="text-center text-muted py-4">
-                                No pending approvals. All clear!
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+<!-- Pending approvals -->
+<div class="col-lg-8 mb-4">
+<div class="card shadow"><div class="card-header bg-warning"><h5 class="mb-0"><i class="bi bi-clock"></i> Pending Approvals</h5></div>
+<div class="table-responsive"><table class="table table-hover mb-0"><thead class="table-light"><tr><th>Property</th><th>Owner</th><th>Type</th><th>Price</th><th>City</th><th>Actions</th></tr></thead>
+<tbody>{% for p in pending_listings %}<tr>
+    <td><a href="{% url 'properties:property_detail' p.pk %}">{{ p.title|truncatewords:5 }}</a></td>
+    <td>{{ p.owner.username }}</td><td>{{ p.property_type|default:"N/A" }}</td><td>{{ p.price }}</td><td>{{ p.city }}</td>
+    <td>
+        <form method="POST" action="{% url 'properties:approve_listing' p.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-success"><i class="bi bi-check"></i> Approve</button></form>
+        <form method="POST" action="{% url 'properties:reject_listing' p.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-danger"><i class="bi bi-x"></i> Reject</button></form>
+    </td>
+</tr>{% empty %}<tr><td colspan="6" class="text-center text-muted py-4">All clear!</td></tr>{% endfor %}</tbody></table></div>
+</div>
+</div>
 
-    <!-- ============================================================
-         RECENT USERS
-         ============================================================ -->
-    <div class="col-lg-4 mb-4">
-        <div class="card shadow">
-            <div class="card-header">
-                <h5 class="mb-0"><i class="bi bi-people"></i> Recent Users</h5>
-            </div>
-            <div class="list-group list-group-flush">
-                {% for u in recent_users %}
-                <div class="list-group-item">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <strong>{{ u.get_full_name|default:u.username }}</strong>
-                            <br>
-                            <small class="text-muted">{{ u.email }}</small>
-                        </div>
-                        <span class="badge bg-secondary">{{ u.profile.get_role_display }}</span>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
+<!-- User management -->
+<div class="col-lg-4 mb-4">
+<div class="card shadow"><div class="card-header"><h5 class="mb-0"><i class="bi bi-people"></i> Users</h5></div>
+<div class="list-group list-group-flush" style="max-height:400px;overflow-y:auto">{% for u in all_users %}
+<div class="list-group-item">
+    <div class="d-flex justify-content-between align-items-center">
+        <div><strong>{{ u.get_full_name|default:u.username }}</strong><br><small class="text-muted">{{ u.email }}</small>
+        <br><span class="badge bg-secondary">{{ u.profile.get_role_display }}</span>
+        {% if not u.is_active %}<span class="badge bg-danger">Suspended</span>{% endif %}
+        </div>
+        <div>
+        {% if u != request.user %}
+            {% if u.is_active %}
+            <form method="POST" action="{% url 'properties:suspend_user' u.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" title="Suspend"><i class="bi bi-person-x"></i></button></form>
+            {% else %}
+            <form method="POST" action="{% url 'properties:unsuspend_user' u.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-success" title="Reactivate"><i class="bi bi-person-check"></i></button></form>
+            {% endif %}
+        {% endif %}
         </div>
     </div>
+</div>
+{% endfor %}</div>
+</div>
+</div>
 </div>
 {% endblock %}

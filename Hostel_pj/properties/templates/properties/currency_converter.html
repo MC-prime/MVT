@@ -1,61 +1,20 @@
-{# properties/templates/properties/currency_converter.html #}
-{# Currency conversion tool for international buyers. #}
+{# currency_converter.html #}
 {% extends 'properties/base.html' %}
-
-{% block title %}Currency Converter - Real Estate Platform{% endblock %}
-
+{% block title %}Currency Converter{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-lg-6">
-        <div class="card shadow">
-            <div class="card-header bg-primary text-white">
-                <h4 class="mb-0"><i class="bi bi-currency-exchange"></i> Currency Converter</h4>
-            </div>
-            <div class="card-body p-4">
-                <form method="POST">
-                    {% csrf_token %}
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Amount</label>
-                        <input type="number" name="amount" class="form-control"
-                               placeholder="Enter amount" step="0.01" required>
-                    </div>
-                    <div class="row">
-                        <div class="col-5">
-                            <label class="form-label fw-bold">From</label>
-                            <select name="from_currency" class="form-control" required>
-                                {% for code, name in currencies %}
-                                <option value="{{ code }}">{{ code }} - {{ name }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <div class="col-2 d-flex align-items-center justify-content-center">
-                            <i class="bi bi-arrow-right display-6 text-primary"></i>
-                        </div>
-                        <div class="col-5">
-                            <label class="form-label fw-bold">To</label>
-                            <select name="to_currency" class="form-control" required>
-                                {% for code, name in currencies %}
-                                <option value="{{ code }}" {% if code == 'XAF' %}selected{% endif %}>
-                                    {{ code }} - {{ name }}
-                                </option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn btn-primary w-100 mt-4">
-                        <i class="bi bi-arrow-left-right"></i> Convert
-                    </button>
-                </form>
-
-                {% if result %}
-                <hr>
-                <div class="text-center p-4 bg-light rounded">
-                    <h5>Result</h5>
-                    <h2 class="text-primary">{{ result }}</h2>
-                </div>
-                {% endif %}
-            </div>
+<div class="row justify-content-center"><div class="col-lg-6">
+<div class="card shadow"><div class="card-header bg-primary text-white"><h4 class="mb-0"><i class="bi bi-currency-exchange"></i> Currency Converter</h4></div>
+<div class="card-body p-4">
+    <form method="POST">{% csrf_token %}
+        <div class="mb-3"><label class="form-label fw-bold">Amount</label><input type="number" name="amount" class="form-control" step="0.01" required></div>
+        <div class="row">
+            <div class="col-5"><label class="form-label fw-bold">From</label><select name="from_currency" class="form-control">{% for c,n in currencies %}<option value="{{ c }}">{{ c }} - {{ n }}</option>{% endfor %}</select></div>
+            <div class="col-2 d-flex align-items-center justify-content-center"><i class="bi bi-arrow-right display-6 text-primary"></i></div>
+            <div class="col-5"><label class="form-label fw-bold">To</label><select name="to_currency" class="form-control">{% for c,n in currencies %}<option value="{{ c }}" {% if c == 'XAF' %}selected{% endif %}>{{ c }} - {{ n }}</option>{% endfor %}</select></div>
         </div>
-    </div>
-</div>
+        <button type="submit" class="btn btn-primary w-100 mt-4"><i class="bi bi-arrow-left-right"></i> Convert</button>
+    </form>
+    {% if result %}<hr><div class="text-center p-4 bg-light rounded"><h5>Result</h5><h2 class="text-primary">{{ result }}</h2></div>{% endif %}
+</div></div>
+</div></div>
 {% endblock %}

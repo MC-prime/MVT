@@ -1,85 +1,21 @@
-{# properties/templates/properties/property_analytics.html #}
-{# Analytics dashboard for a specific property listing. #}
+{# property_analytics.html — Agent's per-property stats #}
 {% extends 'properties/base.html' %}
 {% load property_tags %}
-
-{% block title %}Analytics - {{ property.title }}{% endblock %}
-
+{% block title %}Analytics: {{ property.title }}{% endblock %}
 {% block content %}
-<h2><i class="bi bi-graph-up"></i> Property Analytics</h2>
-<p class="text-muted">{{ property.title }}</p>
-<hr>
+<h2><i class="bi bi-graph-up"></i> Analytics</h2><p class="text-muted">{{ property.title }}</p><hr>
 
-<!-- ============================================================
-     STATISTICS CARDS
-     ============================================================ -->
 <div class="row g-4 mb-5">
-    <div class="col-md-3">
-        <div class="card bg-primary text-white shadow text-center p-3">
-            <i class="bi bi-eye display-4"></i>
-            <h3 class="mt-2">{{ total_views }}</h3>
-            <p class="mb-0">Total Views</p>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card bg-danger text-white shadow text-center p-3">
-            <i class="bi bi-heart display-4"></i>
-            <h3 class="mt-2">{{ total_favorites }}</h3>
-            <p class="mb-0">Favorites</p>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card bg-info text-white shadow text-center p-3">
-            <i class="bi bi-envelope display-4"></i>
-            <h3 class="mt-2">{{ total_inquiries }}</h3>
-            <p class="mb-0">Inquiries</p>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card bg-success text-white shadow text-center p-3">
-            <i class="bi bi-calendar-check display-4"></i>
-            <h3 class="mt-2">{{ total_appointments }}</h3>
-            <p class="mb-0">Appointments</p>
-        </div>
-    </div>
+    <div class="col-md-3"><div class="card bg-primary text-white text-center p-3"><i class="bi bi-eye display-4"></i><h3 class="mt-2">{{ total_views }}</h3><p class="mb-0">Views</p></div></div>
+    <div class="col-md-3"><div class="card bg-danger text-white text-center p-3"><i class="bi bi-heart display-4"></i><h3 class="mt-2">{{ total_favorites }}</h3><p class="mb-0">Favorites</p></div></div>
+    <div class="col-md-3"><div class="card bg-info text-white text-center p-3"><i class="bi bi-envelope display-4"></i><h3 class="mt-2">{{ total_inquiries }}</h3><p class="mb-0">Inquiries</p></div></div>
+    <div class="col-md-3"><div class="card bg-success text-white text-center p-3"><i class="bi bi-calendar-check display-4"></i><h3 class="mt-2">{{ total_appointments }}</h3><p class="mb-0">Appointments</p></div></div>
 </div>
+<div class="row mb-4"><div class="col-md-6"><div class="card shadow"><div class="card-body text-center"><h5>Conversion Rate</h5><h2 class="text-primary">{{ conversion_rate }}%</h2><small class="text-muted">Appointments / Views</small></div></div></div></div>
 
-<!-- ============================================================
-     CONVERSION RATE
-     ============================================================ -->
-<div class="row mb-4">
-    <div class="col-md-6">
-        <div class="card shadow">
-            <div class="card-body text-center">
-                <h5>Conversion Rate</h5>
-                <h2 class="text-primary">{{ conversion_rate }}%</h2>
-                <small class="text-muted">Appointments / Views</small>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- ============================================================
-     VIEWS OVER TIME (Simple bar chart using CSS)
-     ============================================================ -->
-<div class="card shadow">
-    <div class="card-header">
-        <h5 class="mb-0">Views Over Time (Last 30 Days)</h5>
-    </div>
-    <div class="card-body">
-        {% if daily_views %}
-        <div class="d-flex align-items-end gap-1" style="height: 200px;">
-            {% for entry in daily_views %}
-            <div class="bg-primary rounded"
-                 style="width: 20px; height: {% widthratio entry.count 1 20 %}px; min-height: 4px;"
-                 title="{{ entry.date }}: {{ entry.count }} views">
-            </div>
-            {% endfor %}
-        </div>
-        <div class="text-muted small mt-2">Each bar represents one day</div>
-        {% else %}
-        <p class="text-muted text-center">No view data available yet.</p>
-        {% endif %}
-    </div>
-</div>
+<div class="card shadow"><div class="card-header"><h5 class="mb-0">Views (Last 30 Days)</h5></div>
+<div class="card-body">
+    {% if daily_views %}<div class="d-flex align-items-end gap-1" style="height:200px">{% for e in daily_views %}<div class="bg-primary rounded" style="width:20px;height:{% widthratio e.count 1 20 %}px;min-height:4px" title="{{ e.date }}: {{ e.count }} views"></div>{% endfor %}</div>
+    {% else %}<p class="text-muted text-center">No data yet.</p>{% endif %}
+</div></div>
 {% endblock %}

@@ -1,49 +1,17 @@
-{# properties/templates/properties/send_message.html #}
-{# Message composition page. #}
+{# send_message.html #}
 {% extends 'properties/base.html' %}
-
-{% block title %}Send Message - Real Estate Platform{% endblock %}
-
+{% block title %}Send Message{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="card shadow">
-            <div class="card-header bg-primary text-white">
-                <h4 class="mb-0"><i class="bi bi-envelope-plus"></i> New Message</h4>
-            </div>
-            <div class="card-body p-4">
-                <!-- Recipient info -->
-                {% if recipient %}
-                <div class="alert alert-light border mb-3">
-                    <strong>To:</strong> {{ recipient.get_full_name|default:recipient.username }}
-                </div>
-                {% endif %}
-                {% if property %}
-                <div class="alert alert-info border mb-3">
-                    <i class="bi bi-building"></i>
-                    Regarding: <a href="{% url 'properties:property_detail' property.pk %}">{{ property.title }}</a>
-                </div>
-                {% endif %}
-
-                <form method="POST">
-                    {% csrf_token %}
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Subject</label>
-                        {{ form.subject }}
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Message</label>
-                        {{ form.content }}
-                    </div>
-                    <div class="d-flex gap-3">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-send"></i> Send Message
-                        </button>
-                        <a href="{% url 'properties:inbox' %}" class="btn btn-outline-secondary">Cancel</a>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+<div class="row justify-content-center"><div class="col-lg-8">
+<div class="card shadow"><div class="card-header bg-primary text-white"><h4 class="mb-0"><i class="bi bi-envelope-plus"></i> New Message</h4></div>
+<div class="card-body p-4">
+    {% if recipient %}<div class="alert alert-light border mb-3"><strong>To:</strong> {{ recipient.get_full_name|default:recipient.username }}</div>{% endif %}
+    {% if property %}<div class="alert alert-info border mb-3"><i class="bi bi-building"></i> Regarding: <a href="{% url 'properties:property_detail' property.pk %}">{{ property.title }}</a></div>{% endif %}
+    <form method="POST">{% csrf_token %}
+        <div class="mb-3"><label class="form-label fw-bold">Subject</label>{{ form.subject }}</div>
+        <div class="mb-3"><label class="form-label fw-bold">Message</label>{{ form.content }}</div>
+        <div class="d-flex gap-3"><button type="submit" class="btn btn-primary"><i class="bi bi-send"></i> Send</button><a href="{% url 'properties:inbox' %}" class="btn btn-outline-secondary">Cancel</a></div>
+    </form>
+</div></div>
+</div></div>
 {% endblock %}

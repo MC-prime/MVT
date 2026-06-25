@@ -1,380 +1,108 @@
-{# properties/templates/properties/property_detail.html #}
-{# Full property detail page with gallery, info, reviews, map, and similar properties. #}
+{# property_detail.html — Full listing: gallery, info, map, reviews, similar #}
 {% extends 'properties/base.html' %}
 {% load property_tags %}
-
-{% block title %}{{ property.title }} - Real Estate Platform{% endblock %}
-
+{% block title %}{{ property.title }}{% endblock %}
 {% block content %}
-
-<!-- ============================================================
-     BREADCRUMB NAVIGATION
-     ============================================================ -->
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{% url 'properties:home' %}">Home</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'properties:property_list' %}">Properties</a></li>
-        <li class="breadcrumb-item active">{{ property.title|truncatewords:5 }}</li>
-    </ol>
-</nav>
-
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'properties:home' %}">Home</a></li><li class="breadcrumb-item"><a href="{% url 'properties:property_list' %}">Properties</a></li><li class="breadcrumb-item active">{{ property.title|truncatewords:5 }}</li></ol></nav>
 <div class="row">
-    <!-- ============================================================
-         LEFT COLUMN: Image Gallery + Details
-         ============================================================ -->
-    <div class="col-lg-8">
-        <!-- Image Gallery -->
-        <div class="card shadow mb-4">
-            {% if images %}
-            <div id="propertyCarousel" class="carousel slide" data-bs-ride="carousel">
-                <div class="carousel-inner">
-                    {% for img in images %}
-                    <div class="carousel-item {% if forloop.first %}active{% endif %}">
-                        <img src="{{ img.image.url }}"
-                             class="d-block w-100"
-                             alt="{{ img.caption|default:property.title }}"
-                             style="height: 450px; object-fit: cover;">
-                        {% if img.caption %}
-                        <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded">
-                            <p>{{ img.caption }}</p>
-                        </div>
-                        {% endif %}
-                    </div>
-                    {% endfor %}
-                </div>
-                {% if images|length > 1 %}
-                <button class="carousel-control-prev" type="button" data-bs-target="#propertyCarousel" data-bs-slide="prev">
-                    <span class="carousel-control-prev-icon"></span>
-                </button>
-                <button class="carousel-control-next" type="button" data-bs-target="#propertyCarousel" data-bs-slide="next">
-                    <span class="carousel-control-next-icon"></span>
-                </button>
-                {% endif %}
-            </div>
-
-            <!-- Thumbnail gallery -->
-            {% if images|length > 1 %}
-            <div class="card-body">
-                <div class="d-flex gap-2 overflow-auto">
-                    {% for img in images %}
-                    <img src="{{ img.image.url }}"
-                         class="rounded"
-                         style="width: 80px; height: 60px; object-fit: cover; cursor: pointer;"
-                         alt="{{ img.caption }}"
-                         data-bs-target="#propertyCarousel"
-                         data-bs-slide-to="{{ forloop.counter0 }}">
-                    {% endfor %}
-                </div>
-            </div>
-            {% endif %}
-            {% else %}
-            <div class="card-body text-center py-5 bg-light">
-                <i class="bi bi-image display-1 text-muted"></i>
-                <p class="text-muted">No images available</p>
-            </div>
-            {% endif %}
-        </div>
-
-        <!-- Property Information -->
-        <div class="card shadow mb-4">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start mb-3">
-                    <div>
-                        <h2 class="mb-1">{{ property.title }}</h2>
-                        <p class="text-muted mb-0">
-                            <i class="bi bi-geo-alt"></i>
-                            {{ property.location }}, {{ property.city }}, {{ property.country }}
-                        </p>
-                    </div>
-                    <div class="text-end">
-                        <h3 class="text-primary mb-0">
-                            {% if property.is_for_rent %}{{ property.price|currency }} FCFA/mo{% else %}{{ property.price|currency }} FCFA{% endif %}
-                        </h3>
-                        <span class="badge {% if property.status == 'available' %}bg-success{% elif property.status == 'sold' %}bg-danger{% else %}bg-warning{% endif %}">
-                            {{ property.get_status_display }}
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Property specs -->
-                <div class="row g-3 mb-4">
-                    <div class="col-md-3 col-6">
-                        <div class="text-center p-3 bg-light rounded">
-                            <i class="bi bi-door-open display-6 text-primary"></i>
-                            <h5 class="mt-2">{{ property.bedrooms }}</h5>
-                            <small class="text-muted">Bedrooms</small>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-6">
-                        <div class="text-center p-3 bg-light rounded">
-                            <i class="bi bi-droplet display-6 text-primary"></i>
-                            <h5 class="mt-2">{{ property.bathrooms }}</h5>
-                            <small class="text-muted">Bathrooms</small>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-6">
-                        <div class="text-center p-3 bg-light rounded">
-                            <i class="bi bi-rulers display-6 text-primary"></i>
-                            <h5 class="mt-2">{{ property.area_sqm }}</h5>
-                            <small class="text-muted">Area (m²)</small>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-6">
-                        <div class="text-center p-3 bg-light rounded">
-                            <i class="bi bi-star display-6 text-primary"></i>
-                            <h5 class="mt-2">{{ avg_rating|default:"N/A" }}</h5>
-                            <small class="text-muted">{{ review_count }} Reviews</small>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Description -->
-                <h4>Description</h4>
-                <p class="text-muted">{{ property.description|linebreaks }}</p>
-
-                <!-- Amenities -->
-                {% if property.amenities_list %}
-                <h4 class="mt-4">Amenities</h4>
-                <div class="d-flex flex-wrap gap-2">
-                    {% for amenity in property.amenities_list %}
-                    <span class="badge bg-light text-dark border p-2">
-                        <i class="bi bi-check-circle text-success"></i> {{ amenity }}
-                    </span>
-                    {% endfor %}
-                </div>
-                {% endif %}
-
-                <!-- Location Map -->
-                {% if property.latitude and property.longitude %}
-                <h4 class="mt-4">Location</h4>
-                <div id="map" style="height: 350px; border-radius: 8px;"
-                     data-lat="{{ property.latitude }}"
-                     data-lng="{{ property.longitude }}"
-                     data-title="{{ property.title }}">
-                </div>
-                {% endif %}
-            </div>
-        </div>
-
-        <!-- ============================================================
-             REVIEWS SECTION
-             ============================================================ -->
-        <div class="card shadow mb-4">
-            <div class="card-header">
-                <h4 class="mb-0">
-                    <i class="bi bi-chat-left-text"></i> Reviews ({{ review_count }})
-                </h4>
-            </div>
-            <div class="card-body">
-                {% for review in reviews %}
-                <div class="border-bottom pb-3 mb-3">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <strong>{{ review.user.get_full_name|default:review.user.username }}</strong>
-                            <span class="text-warning ms-2">{{ review.rating|star_rating }}</span>
-                        </div>
-                        <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
-                    </div>
-                    <p class="mt-2 mb-0">{{ review.comment }}</p>
-                </div>
-                {% empty %}
-                <p class="text-muted text-center">No reviews yet. Be the first to review this property!</p>
-                {% endfor %}
-
-                <!-- Add Review Form -->
-                {% if user.is_authenticated and user != property.owner %}
-                <hr>
-                <h5>Write a Review</h5>
-                <form method="POST" action="{% url 'properties:add_review' property.pk %}">
-                    {% csrf_token %}
-                    <div class="mb-3">
-                        <select name="rating" class="form-control" required>
-                            <option value="">Select rating...</option>
-                            <option value="5">5 Stars</option>
-                            <option value="4">4 Stars</option>
-                            <option value="3">3 Stars</option>
-                            <option value="2">2 Stars</option>
-                            <option value="1">1 Star</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <textarea name="comment" class="form-control" rows="3"
-                                  placeholder="Write your review..." required></textarea>
-                    </div>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-send"></i> Submit Review
-                    </button>
-                </form>
-                {% endif %}
-            </div>
-        </div>
+<div class="col-lg-8">
+    <!-- Gallery -->
+    <div class="card shadow mb-4">
+    {% if images %}
+    <div id="carousel" class="carousel slide" data-bs-ride="carousel"><div class="carousel-inner">
+        {% for img in images %}<div class="carousel-item {% if forloop.first %}active{% endif %}"><img src="{{ img.image.url }}" class="d-block w-100" style="height:450px;object-fit:cover"></div>{% endfor %}
+    </div>{% if images|length > 1 %}<button class="carousel-control-prev" data-bs-target="#carousel" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button><button class="carousel-control-next" data-bs-target="#carousel" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button>{% endif %}</div>
+    {% else %}<div class="card-body text-center py-5 bg-light"><i class="bi bi-image display-1 text-muted"></i></div>{% endif %}
     </div>
 
-    <!-- ============================================================
-         RIGHT COLUMN: Agent Info + Actions + Documents
-         ============================================================ -->
-    <div class="col-lg-4">
-        <!-- Agent/Owner Contact Card -->
-        <div class="card shadow mb-4">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0"><i class="bi bi-person"></i> Agent / Owner</h5>
-            </div>
-            <div class="card-body text-center">
-                {% if property.owner.profile.avatar %}
-                <img src="{{ property.owner.profile.avatar.url }}"
-                     class="rounded-circle mb-3" style="width: 80px; height: 80px; object-fit: cover;">
-                {% else %}
-                <div class="rounded-circle bg-primary d-inline-flex align-items-center justify-content-center mb-3"
-                     style="width: 80px; height: 80px;">
-                    <i class="bi bi-person text-white display-6"></i>
-                </div>
-                {% endif %}
-                <h5>{{ property.owner.get_full_name|default:property.owner.username }}</h5>
-                {% if property.owner.profile.is_verified %}
-                <span class="badge bg-success"><i class="bi bi-check-circle"></i> Verified</span>
-                {% endif %}
-                {% if property.owner.profile.phone %}
-                <p class="mt-2"><i class="bi bi-phone"></i> {{ property.owner.profile.phone }}</p>
-                {% endif %}
-                <p><i class="bi bi-envelope"></i> {{ property.owner.email }}</p>
-
-                {% if user.is_authenticated and user != property.owner %}
-                <a href="{% url 'properties:send_message' property.owner.pk property.pk %}"
-                   class="btn btn-primary w-100 mb-2">
-                    <i class="bi bi-envelope"></i> Send Message
-                </a>
-                {% endif %}
-            </div>
-        </div>
-
-        <!-- Action Buttons Card -->
-        <div class="card shadow mb-4">
-            <div class="card-body">
-                <h5 class="mb-3">Actions</h5>
-
-                {% if user.is_authenticated %}
-                <!-- Favorite button -->
-                <form method="POST" action="{% url 'properties:toggle_favorite' property.pk %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn w-100 mb-2 {% if is_favorited %}btn-danger{% else %}btn-outline-danger{% endif %}">
-                        <i class="bi bi-heart{% if is_favorited %} fill{% endif %}"></i>
-                        {% if is_favorited %}Remove from Favorites{% else %}Save to Favorites{% endif %}
-                    </button>
-                </form>
-
-                <!-- Book appointment -->
-                {% if user != property.owner %}
-                <a href="{% url 'properties:book_appointment' property.pk %}"
-                   class="btn btn-success w-100 mb-2">
-                    <i class="bi bi-calendar-check"></i> Schedule Visit
-                </a>
-                {% endif %}
-
-                <!-- Compare -->
-                <a href="{% url 'properties:compare' %}?ids={{ property.pk }}"
-                   class="btn btn-info w-100 mb-2">
-                    <i class="bi bi-arrow-left-right"></i> Compare
-                </a>
-                {% else %}
-                <a href="{% url 'properties:login' %}?next={{ request.path }}"
-                   class="btn btn-primary w-100">
-                    Login to Take Action
-                </a>
-                {% endif %}
-
-                <!-- Owner actions -->
-                {% if user == property.owner %}
-                <hr>
-                <a href="{% url 'properties:property_edit' property.pk %}"
-                   class="btn btn-warning w-100 mb-2">
-                    <i class="bi bi-pencil"></i> Edit Listing
-                </a>
-                <a href="{% url 'properties:property_analytics' property.pk %}"
-                   class="btn btn-info w-100 mb-2">
-                    <i class="bi bi-graph-up"></i> View Analytics
-                </a>
-                <a href="{% url 'properties:generate_lease' property.pk %}"
-                   class="btn btn-secondary w-100 mb-2">
-                    <i class="bi bi-file-earmark-text"></i> Generate Lease
-                </a>
-                <a href="{% url 'properties:upload_document' property.pk %}"
-                   class="btn btn-outline-secondary w-100">
-                    <i class="bi bi-upload"></i> Upload Document
-                </a>
-                {% endif %}
-            </div>
-        </div>
-
-        <!-- Documents -->
-        {% if documents %}
-        <div class="card shadow mb-4">
-            <div class="card-header">
-                <h5 class="mb-0"><i class="bi bi-file-earmark"></i> Documents</h5>
-            </div>
-            <div class="list-group list-group-flush">
-                {% for doc in documents %}
-                <a href="{{ doc.file.url }}"
-                   class="list-group-item list-group-item-action">
-                    <i class="bi bi-file-earmark-text"></i>
-                    {{ doc.title }}
-                    <small class="text-muted d-block">{{ doc.get_document_type_display }}</small>
-                </a>
-                {% endfor %}
-            </div>
-        </div>
-        {% endif %}
-
-        <!-- Similar Properties -->
-        {% if similar_properties %}
-        <div class="card shadow">
-            <div class="card-header">
-                <h5 class="mb-0"><i class="bi bi-grid"></i> Similar Properties</h5>
-            </div>
-            <div class="card-body">
-                {% for similar in similar_properties %}
-                <div class="d-flex mb-3">
-                    {% if similar.primary_image %}
-                    <img src="{{ similar.primary_image.image.url }}"
-                         class="rounded me-3" style="width: 80px; height: 60px; object-fit: cover;">
-                    {% endif %}
-                    <div>
-                        <a href="{% url 'properties:property_detail' similar.pk %}"
-                           class="text-decoration-none">
-                            <strong>{{ similar.title|truncatewords:5 }}</strong>
-                        </a>
-                        <br>
-                        <small class="text-muted">{{ similar.city }} - {{ similar.price|currency }} FCFA</small>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-        {% endif %}
+    <!-- Info -->
+    <div class="card shadow mb-4"><div class="card-body">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+        <div><h2>{{ property.title }}</h2><p class="text-muted"><i class="bi bi-geo-alt"></i> {{ property.location }}, {{ property.city }}</p></div>
+        <div class="text-end"><h3 class="text-primary">{{ property.price|currency }} FCFA</h3><span class="badge {% if property.status == 'available' %}bg-success{% else %}bg-secondary{% endif %}">{{ property.get_status_display }}</span></div>
     </div>
+    <div class="row g-3 mb-4">
+        <div class="col-3 text-center p-3 bg-light rounded"><i class="bi bi-door-open display-6 text-primary"></i><h5 class="mt-2">{{ property.bedrooms }}</h5><small class="text-muted">Beds</small></div>
+        <div class="col-3 text-center p-3 bg-light rounded"><i class="bi bi-droplet display-6 text-primary"></i><h5 class="mt-2">{{ property.bathrooms }}</h5><small class="text-muted">Baths</small></div>
+        <div class="col-3 text-center p-3 bg-light rounded"><i class="bi bi-rulers display-6 text-primary"></i><h5 class="mt-2">{{ property.area_sqm }}</h5><small class="text-muted">m²</small></div>
+        <div class="col-3 text-center p-3 bg-light rounded"><i class="bi bi-star display-6 text-primary"></i><h5 class="mt-2">{{ avg_rating|default:"N/A" }}</h5><small class="text-muted">{{ review_count }} Reviews</small></div>
+    </div>
+    <h4>Description</h4><p>{{ property.description|linebreaks }}</p>
+    {% if property.amenities_list %}<h4 class="mt-4">Amenities</h4><div class="d-flex flex-wrap gap-2">{% for a in property.amenities_list %}<span class="badge bg-light text-dark border p-2"><i class="bi bi-check-circle text-success"></i> {{ a }}</span>{% endfor %}</div>{% endif %}
+
+    {% if property.latitude and property.longitude %}
+    <h4 class="mt-4">Location</h4><div id="map" style="height:350px;border-radius:8px" data-lat="{{ property.latitude }}" data-lng="{{ property.longitude }}"></div>
+    {% endif %}
+    </div></div>
+
+    <!-- Reviews -->
+    <div class="card shadow mb-4"><div class="card-header"><h4 class="mb-0"><i class="bi bi-chat-left-text"></i> Reviews ({{ review_count }})</h4></div>
+    <div class="card-body">
+        {% for r in reviews %}<div class="border-bottom pb-3 mb-3"><div class="d-flex justify-content-between"><div><strong>{{ r.user.get_full_name|default:r.user.username }}</strong> <span class="text-warning ms-2">{{ r.rating|star_rating }}</span></div><small class="text-muted">{{ r.created_at|date:"M d, Y" }}</small></div><p class="mt-2 mb-0">{{ r.comment }}</p></div>{% empty %}<p class="text-muted text-center">No reviews yet.</p>{% endfor %}
+
+        {% if user.is_authenticated and user != property.owner %}
+        <hr><h5>Write a Review</h5>
+        <form method="POST" action="{% url 'properties:add_review' property.pk %}">{% csrf_token %}
+            <select name="rating" class="form-control mb-2" required><option value="">Rating...</option><option value="5">5 Stars</option><option value="4">4 Stars</option><option value="3">3 Stars</option><option value="2">2 Stars</option><option value="1">1 Star</option></select>
+            <textarea name="comment" class="form-control mb-2" rows="3" placeholder="Your review..." required></textarea>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-send"></i> Submit</button>
+        </form>{% endif %}
+    </div></div>
+</div>
+
+<!-- Sidebar -->
+<div class="col-lg-4">
+    <!-- Agent card -->
+    <div class="card shadow mb-4"><div class="card-header bg-primary text-white"><h5 class="mb-0"><i class="bi bi-person"></i> Agent</h5></div>
+    <div class="card-body text-center">
+        {% if property.owner.profile.avatar %}<img src="{{ property.owner.profile.avatar.url }}" class="rounded-circle mb-3" style="width:80px;height:80px;object-fit:cover">
+        {% else %}<div class="rounded-circle bg-primary d-inline-flex align-items-center justify-content-center mb-3" style="width:80px;height:80px"><i class="bi bi-person text-white display-6"></i></div>{% endif %}
+        <h5>{{ property.owner.get_full_name|default:property.owner.username }}</h5>
+        {% if property.owner.profile.is_verified %}<span class="badge bg-success">Verified</span>{% endif %}
+        {% if property.owner.profile.phone %}<p><i class="bi bi-phone"></i> {{ property.owner.profile.phone }}</p>{% endif %}
+        <p><i class="bi bi-envelope"></i> {{ property.owner.email }}</p>
+        {% if user.is_authenticated and user != property.owner %}
+        <a href="{% url 'properties:send_message' property.owner.pk property.pk %}" class="btn btn-primary w-100 mb-2"><i class="bi bi-envelope"></i> Message Agent</a>
+        {% endif %}
+    </div></div>
+
+    <!-- Actions -->
+    <div class="card shadow mb-4"><div class="card-body">
+        <h5 class="mb-3">Actions</h5>
+        {% if user.is_authenticated %}
+        <form method="POST" action="{% url 'properties:toggle_favorite' property.pk %}">{% csrf_token %}<button type="submit" class="btn w-100 mb-2 {% if is_favorited %}btn-danger{% else %}btn-outline-danger{% endif %}"><i class="bi bi-heart{% if is_favorited %} fill{% endif %}"></i> {% if is_favorited %}Saved{% else %}Save{% endif %}</button></form>
+        {% if user != property.owner %}
+        <a href="{% url 'properties:book_appointment' property.pk %}" class="btn btn-success w-100 mb-2"><i class="bi bi-calendar-check"></i> Schedule Visit</a>
+        {% endif %}
+        {% else %}<a href="{% url 'properties:login' %}?next={{ request.path }}" class="btn btn-primary w-100">Login to Act</a>{% endif %}
+        {% if user == property.owner %}
+        <hr>
+        <a href="{% url 'properties:property_edit' property.pk %}" class="btn btn-warning w-100 mb-2"><i class="bi bi-pencil"></i> Edit</a>
+        <a href="{% url 'properties:property_analytics' property.pk %}" class="btn btn-info w-100 mb-2"><i class="bi bi-graph-up"></i> Analytics</a>
+        <a href="{% url 'properties:generate_lease' property.pk %}" class="btn btn-secondary w-100 mb-2"><i class="bi bi-file-earmark-text"></i> Lease</a>
+        <a href="{% url 'properties:upload_document' property.pk %}" class="btn btn-outline-secondary w-100"><i class="bi bi-upload"></i> Upload Doc</a>
+        {% endif %}
+    </div></div>
+
+    <!-- Documents -->
+    {% if documents %}<div class="card shadow mb-4"><div class="card-header"><h5 class="mb-0"><i class="bi bi-file-earmark"></i> Documents</h5></div>
+    <div class="list-group list-group-flush">{% for d in documents %}<a href="{{ d.file.url }}" class="list-group-item list-group-item-action"><i class="bi bi-file-earmark-text"></i> {{ d.title }}<small class="text-muted d-block">{{ d.get_document_type_display }}</small></a>{% endfor %}</div></div>{% endif %}
+
+    <!-- Similar -->
+    {% if similar_properties %}<div class="card shadow"><div class="card-header"><h5 class="mb-0"><i class="bi bi-grid"></i> Similar</h5></div>
+    <div class="card-body">{% for s in similar_properties %}<div class="d-flex mb-3">{% if s.primary_image %}<img src="{{ s.primary_image.image.url }}" class="rounded me-3" style="width:80px;height:60px;object-fit:cover">{% endif %}<div><a href="{% url 'properties:property_detail' s.pk %}" class="text-decoration-none"><strong>{{ s.title|truncatewords:5 }}</strong></a><br><small class="text-muted">{{ s.city }} — {{ s.price|currency }} FCFA</small></div></div>{% endfor %}</div></div>{% endif %}
+</div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
-<!-- OpenStreetMap integration for property location -->
 {% if property.latitude and property.longitude %}
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-    // Initialize the map centered on the property location
-    var map = L.map('map').setView([
-        {{ property.latitude }}, {{ property.longitude }}
-    ], 15);
-
-    // Add OpenStreetMap tiles
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(map);
-
-    // Add a marker at the property location
-    L.marker([{{ property.latitude }}, {{ property.longitude }}])
-        .addTo(map)
-        .bindPopup('<strong>{{ property.title|escapejs }}</strong><br>{{ property.location|escapejs }}')
-        .openPopup();
+var m = L.map('map').setView([{{ property.latitude }}, {{ property.longitude }}], 15);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: '&copy; OSM'}).addTo(m);
+L.marker([{{ property.latitude }}, {{ property.longitude }}]).addTo(m).bindPopup('<strong>{{ property.title|escapejs }}</strong><br>{{ property.location|escapejs }}').openPopup();
 </script>
 {% endif %}
 {% endblock %}
