@@ -373,7 +373,7 @@
     // Add a marker at the property location
     L.marker([{{ property.latitude }}, {{ property.longitude }}])
         .addTo(map)
-        .bindPopup('<strong>{{ property.title }}</strong><br>{{ property.location }}')
+        .bindPopup('<strong>{{ property.title|escapejs }}</strong><br>{{ property.location|escapejs }}')
         .openPopup();
 </script>
 {% endif %}

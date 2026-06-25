@@ -48,13 +48,19 @@
                 </td>
                 <td>
                     {% if user.profile.is_agent and apt.status == 'pending' %}
-                    <a href="{% url 'properties:update_appointment' apt.pk 'confirm' %}"
-                       class="btn btn-sm btn-success">Confirm</a>
-                    <a href="{% url 'properties:update_appointment' apt.pk 'cancel' %}"
-                       class="btn btn-sm btn-danger">Cancel</a>
+                    <form method="POST" action="{% url 'properties:update_appointment' apt.pk 'confirm' %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-success">Confirm</button>
+                    </form>
+                    <form method="POST" action="{% url 'properties:update_appointment' apt.pk 'cancel' %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-danger">Cancel</button>
+                    </form>
                     {% elif user.profile.is_agent and apt.status == 'confirmed' %}
-                    <a href="{% url 'properties:update_appointment' apt.pk 'complete' %}"
-                       class="btn btn-sm btn-info">Complete</a>
+                    <form method="POST" action="{% url 'properties:update_appointment' apt.pk 'complete' %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-info">Complete</button>
+                    </form>
                     {% endif %}
                 </td>
             </tr>

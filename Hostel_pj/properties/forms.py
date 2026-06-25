@@ -116,7 +116,7 @@ class ProfileForm(forms.ModelForm):
     class Meta:
         model = Profile
         fields = [
-            'role', 'phone', 'address', 'city',
+            'phone', 'address', 'city',
             'country', 'bio', 'avatar'
         ]
         widgets = {
@@ -452,7 +452,10 @@ class MessageForm(forms.ModelForm):
 # For uploading legal documents related to properties.
 # ============================================================
 class DocumentForm(forms.ModelForm):
-    """Form for uploading property documents."""
+    """Form for uploading property documents with file validation."""
+
+    ALLOWED_EXTENSIONS = ['.pdf', '.doc', '.docx', '.txt', '.png', '.jpg', '.jpeg']
+    MAX_FILE_SIZE = 10 * 1024 * 1024  # 10MB
 
     class Meta:
         model = Document
@@ -469,6 +472,26 @@ class DocumentForm(forms.ModelForm):
                 'class': 'form-control'
             }),
         }
+
+    def clean_file(self):
+        """Validate file extension and size."""
+        file = self.cleaned_data.get('file')
+        if file:
+            # Check file extension
+            import os
+            ext = os.path.splitext(file.name)[1].lower()
+            if ext not in self.ALLOWED_EXTENSIONS:
+                raise forms.ValidationError(
+                    f"File type '{ext}' not allowed. "
+                    f"Allowed types: {', '.join(self.ALLOWED_EXTENSIONS)}"
+                )
+            # Check file size
+            if file.size > self.MAX_FILE_SIZE:
+                raise forms.ValidationError(
+                    f"File size ({file.size / 1024 / 1024:.1f}MB) exceeds "
+                    f"maximum allowed size ({self.MAX_FILE_SIZE / 1024 / 1024:.0f}MB)."
+                )
+        return file
 
 
 # ============================================================

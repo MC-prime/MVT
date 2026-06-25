@@ -84,14 +84,18 @@
                             <td>{{ prop.price }}</td>
                             <td>{{ prop.city }}</td>
                             <td>
-                                <a href="{% url 'properties:approve_listing' prop.pk %}"
-                                   class="btn btn-sm btn-success">
-                                    <i class="bi bi-check"></i> Approve
-                                </a>
-                                <a href="{% url 'properties:reject_listing' prop.pk %}"
-                                   class="btn btn-sm btn-danger">
-                                    <i class="bi bi-x"></i> Reject
-                                </a>
+                                <form method="POST" action="{% url 'properties:approve_listing' prop.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        <i class="bi bi-check"></i> Approve
+                                    </button>
+                                </form>
+                                <form method="POST" action="{% url 'properties:reject_listing' prop.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="bi bi-x"></i> Reject
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                         {% empty %}

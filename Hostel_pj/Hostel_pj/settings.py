@@ -11,8 +11,14 @@ import os
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-c)@ddf=2sxt-$patpc%m*((-v815vrx9@+of*w4p47#5gs5p-m'
+# ============================================================
+# SECURITY: Read SECRET_KEY from environment variable.
+# Falls back to insecure default ONLY for development.
+# ============================================================
+SECRET_KEY = os.environ.get(
+    'DJANGO_SECRET_KEY',
+    'django-insecure-c)@ddf=2sxt-$patpc%m*((-v815vrx9@+of*w4p47#5gs5p-m'
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -154,3 +160,19 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # ============================================================
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 DEFAULT_FROM_EMAIL = 'noreply@realestate.com'
+
+
+# ============================================================
+# SECURITY: Production settings (activate when DEBUG=False)
+# These should be enabled when deploying to production.
+# ============================================================
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_BROWSER_XSS_FILTER = True
+    X_FRAME_OPTIONS = 'DENY'

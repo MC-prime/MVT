@@ -10,6 +10,7 @@ methods for debugging.
 
 import uuid
 from django.db import models
+from django.db.models import Avg
 from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.utils import timezone
@@ -301,11 +302,9 @@ class Property(models.Model):
 
     @property
     def average_rating(self):
-        """Calculates average rating from all reviews."""
-        reviews = self.reviews.all()
-        if reviews.exists():
-            return round(sum(r.rating for r in reviews) / reviews.count(), 1)
-        return 0
+        """Calculates average rating from all reviews (single DB query)."""
+        result = self.reviews.aggregate(avg=Avg('rating'))
+        return round(result['avg'], 1) if result['avg'] else 0
 
 
 # ============================================================

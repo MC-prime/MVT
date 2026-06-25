@@ -5,15 +5,18 @@ Helper functions for creating notifications, tracking views,
 recommending properties, and generating lease agreements.
 """
 
-import io
-from datetime import datetime
+import logging
+from datetime import datetime, timedelta
 from django.core.mail import send_mail
 from django.conf import settings
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Avg
+from django.utils import timezone
 from .models import (
     Notification, Property, PropertyView,
     Favorite, Profile
 )
+
+logger = logging.getLogger(__name__)
 
 
 # ============================================================
@@ -39,7 +42,7 @@ def create_notification(user, title, message, notification_type='general', link=
 # Uses Django's built-in send_mail with project settings.
 # ============================================================
 def send_email_notification(subject, message, recipient_email):
-    """Send an email notification."""
+    """Send an email notification. Logs errors instead of swallowing them."""
     try:
         send_mail(
             subject,
@@ -49,22 +52,40 @@ def send_email_notification(subject, message, recipient_email):
             fail_silently=True,
         )
         return True
-    except Exception:
+    except Exception as e:
+        logger.error(f"Failed to send email to {recipient_email}: {e}")
         return False
 
 
 # ============================================================
 # Property view tracker
 # Records a property view for analytics.
-# Avoids duplicate views from the same user within 1 hour.
+# Deduplicates: only one view per user/IP per hour.
 # ============================================================
 def record_property_view(property_obj, user=None, ip_address=None):
-    """Record a property view for analytics purposes."""
-    PropertyView.objects.create(
+    """Record a property view for analytics, deduplicating within 1 hour."""
+    one_hour_ago = timezone.now() - timedelta(hours=1)
+
+    # Build filter to find recent views from the same viewer
+    recent_filter = Q(
         property=property_obj,
-        user=user,
-        ip_address=ip_address
+        viewed_at__gte=one_hour_ago
     )
+
+    if user:
+        recent_filter &= Q(user=user)
+    elif ip_address:
+        recent_filter &= Q(user__isnull=True, ip_address=ip_address)
+    else:
+        return  # Cannot deduplicate without identifier
+
+    # Only create if no recent view exists
+    if not PropertyView.objects.filter(recent_filter).exists():
+        PropertyView.objects.create(
+            property=property_obj,
+            user=user,
+            ip_address=ip_address
+        )
 
 
 # ============================================================
@@ -117,11 +138,12 @@ def get_recommended_properties(user, limit=6):
 
     # If not enough recommendations, fill with popular properties
     if recommended.count() < limit:
+        existing_ids = list(viewed_property_ids) + list(recommended.values_list('id', flat=True))
         additional = Property.objects.filter(
             status='available',
             is_approved=True
         ).exclude(
-            id__in=list(viewed_property_ids) + list(recommended.values_list('id', flat=True))
+            id__in=existing_ids
         ).annotate(
             popularity=Count('views') + Count('favorites')
         ).order_by('-popularity')[:limit - recommended.count()]
@@ -187,6 +209,8 @@ def get_comparison_data(property_ids):
 
     comparison = []
     for prop in properties:
+        primary_img = prop.primary_image
+        image_url = primary_img.image.url if primary_img and primary_img.image else None
         comparison.append({
             'id': prop.id,
             'title': prop.title,
@@ -197,7 +221,7 @@ def get_comparison_data(property_ids):
             'bathrooms': prop.bathrooms,
             'area_sqm': prop.area_sqm,
             'amenities': prop.amenities_list,
-            'image': prop.primary_image.image.url if prop.primary_image else None,
+            'image': image_url,
             'status': prop.get_status_display(),
             'average_rating': prop.average_rating,
         })
@@ -218,7 +242,6 @@ CURRENCY_RATES = {
     'NGN': 1500.0,  # Nigerian Naira
     'KES': 153.0,   # Kenyan Shilling
     'ZAR': 18.5,    # South African Rand
-    'GBP': 0.79,
     'CAD': 1.36,
     'AUD': 1.53,
 }

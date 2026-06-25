@@ -14,7 +14,10 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.contrib import messages
 from django.db.models import Q, Count, Avg
-from django.http import JsonResponse
+from django.db.models.functions import TruncDate
+from django.http import JsonResponse, HttpResponse
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 from django.core.paginator import Paginator
 from django.utils import timezone
 from datetime import datetime, timedelta
@@ -113,9 +116,11 @@ def login_view(request):
             if user:
                 login(request, user)
                 messages.success(request, f"Welcome back, {user.first_name or user.username}!")
-                # Redirect to 'next' URL if provided, else home
+                # Redirect to 'next' URL if provided, else home (validate to prevent open redirect)
                 next_url = request.GET.get('next', 'properties:home')
-                return redirect(next_url)
+                if url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+                    return redirect(next_url)
+                return redirect('properties:home')
             else:
                 messages.error(request, "Invalid username or password.")
     else:
@@ -128,6 +133,8 @@ def login_view(request):
 # USER LOGOUT
 # Logs out the current user and redirects to home.
 # ------------------------------------------------------------
+@login_required
+@require_POST
 def logout_view(request):
     """Log out the current user."""
     logout(request)
@@ -411,11 +418,9 @@ def property_detail_view(request, pk):
 # New listings require admin approval before going public.
 # ------------------------------------------------------------
 @login_required
+@agent_required
 def property_create_view(request):
     """Create a new property listing (agents/owners only)."""
-    if not request.user.profile.is_agent:
-        messages.error(request, "Only agents can create listings.")
-        return redirect('properties:home')
 
     if request.method == 'POST':
         form = PropertyForm(request.POST)
@@ -532,11 +537,9 @@ def property_delete_view(request, pk):
 # Shows agent's listings, inquiries, appointments, and analytics.
 # ------------------------------------------------------------
 @login_required
+@agent_required
 def agent_dashboard_view(request):
     """Dashboard for agents to manage their listings and inquiries."""
-    if not request.user.profile.is_agent:
-        messages.error(request, "This page is for agents only.")
-        return redirect('properties:home')
 
     user = request.user
 
@@ -579,11 +582,9 @@ def agent_dashboard_view(request):
 # Admin panel showing all users, pending approvals, and reports.
 # ------------------------------------------------------------
 @login_required
+@admin_required
 def admin_dashboard_view(request):
     """Dashboard for administrators."""
-    if not request.user.profile.is_admin_user:
-        messages.error(request, "Admin access required.")
-        return redirect('properties:home')
 
     # Get pending approval listings
     pending_listings = Property.objects.filter(
@@ -617,12 +618,10 @@ def admin_dashboard_view(request):
 # Toggle approval status for a property listing.
 # ------------------------------------------------------------
 @login_required
+@admin_required
+@require_POST
 def approve_listing_view(request, pk):
-    """Approve or reject a property listing (admin only)."""
-    if not request.user.profile.is_admin_user:
-        messages.error(request, "Admin access required.")
-        return redirect('properties:home')
-
+    """Approve a property listing (admin only)."""
     property_obj = get_object_or_404(Property, pk=pk)
     property_obj.is_approved = True
     property_obj.save()
@@ -641,12 +640,10 @@ def approve_listing_view(request, pk):
 
 
 @login_required
+@admin_required
+@require_POST
 def reject_listing_view(request, pk):
     """Reject/unpublish a property listing (admin only)."""
-    if not request.user.profile.is_admin_user:
-        messages.error(request, "Admin access required.")
-        return redirect('properties:home')
-
     property_obj = get_object_or_404(Property, pk=pk)
     property_obj.is_approved = False
     property_obj.save()
@@ -674,6 +671,7 @@ def reject_listing_view(request, pk):
 # Returns JSON for AJAX requests, redirects for standard requests.
 # ------------------------------------------------------------
 @login_required
+@require_POST
 def toggle_favorite_view(request, pk):
     """Add or remove a property from favorites (toggle)."""
     property_obj = get_object_or_404(Property, pk=pk)
@@ -888,8 +886,9 @@ def manage_appointments_view(request):
 # Allows agents to confirm or cancel appointments.
 # ------------------------------------------------------------
 @login_required
+@require_POST
 def update_appointment_view(request, pk, action):
-    """Confirm or cancel an appointment."""
+    """Confirm, cancel, or complete an appointment."""
     appointment = get_object_or_404(Appointment, pk=pk)
 
     # Only the property owner can update appointment status
@@ -897,9 +896,14 @@ def update_appointment_view(request, pk, action):
         messages.error(request, "You don't have permission to update this appointment.")
         return redirect('properties:manage_appointments')
 
+    # Validate the action parameter
+    valid_actions = ('confirm', 'cancel', 'complete')
+    if action not in valid_actions:
+        messages.error(request, "Invalid action.")
+        return redirect('properties:manage_appointments')
+
     if action == 'confirm':
         appointment.status = 'confirmed'
-        # Notify the user
         create_notification(
             user=appointment.user,
             title="Appointment Confirmed",
@@ -973,8 +977,12 @@ def inbox_view(request):
 # ------------------------------------------------------------
 @login_required
 def send_message_view(request, recipient_id=None, property_id=None):
-    """Send a message to another user."""
-    recipient = get_object_or_404(User, pk=recipient_id) if recipient_id else None
+    """Send a message to another user. Requires a valid recipient."""
+    if not recipient_id:
+        messages.error(request, "No recipient specified.")
+        return redirect('properties:inbox')
+
+    recipient = get_object_or_404(User, pk=recipient_id)
     property_obj = get_object_or_404(Property, pk=property_id) if property_id else None
 
     if request.method == 'POST':
@@ -982,26 +990,24 @@ def send_message_view(request, recipient_id=None, property_id=None):
         if form.is_valid():
             message = form.save(commit=False)
             message.sender = request.user
-            if recipient:
-                message.receiver = recipient
+            message.receiver = recipient
             if property_obj:
                 message.property = property_obj
             message.save()
 
             # Notify the receiver
             create_notification(
-                user=message.receiver,
+                user=recipient,
                 title="New Message",
                 message=f"You have a new message from {request.user.username}: {message.subject}",
                 notification_type='message',
-                link=f'/messages/inbox/'
+                link='/messages/inbox/'
             )
 
             messages.success(request, "Message sent!")
             return redirect('properties:inbox')
     else:
         form = MessageForm()
-        # Pre-fill recipient field context
 
     context = {
         'form': form,
@@ -1058,6 +1064,7 @@ def notifications_view(request):
 
 
 @login_required
+@require_POST
 def mark_notification_read_view(request, pk):
     """Mark a notification as read."""
     notification = get_object_or_404(
@@ -1072,6 +1079,7 @@ def mark_notification_read_view(request, pk):
 
 
 @login_required
+@require_POST
 def mark_all_notifications_read_view(request):
     """Mark all notifications as read."""
     Notification.objects.filter(
@@ -1236,13 +1244,13 @@ def property_analytics_view(request, pk):
         messages.error(request, "You can only view analytics for your own properties.")
         return redirect('properties:property_detail', pk=pk)
 
-    # View counts over time (last 30 days)
+    # View counts over time (last 30 days) using TruncDate for cross-DB compatibility
     thirty_days_ago = timezone.now() - timedelta(days=30)
     daily_views = PropertyView.objects.filter(
         property=property_obj,
         viewed_at__gte=thirty_days_ago
-    ).extra(
-        select={'date': "date(viewed_at)"}
+    ).annotate(
+        date=TruncDate('viewed_at')
     ).values('date').annotate(count=Count('id')).order_by('date')
 
     # Summary stats
