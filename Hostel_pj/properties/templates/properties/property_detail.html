@@ -62,7 +62,7 @@
         {% if property.owner.profile.phone %}<p><i class="bi bi-phone"></i> {{ property.owner.profile.phone }}</p>{% endif %}
         <p><i class="bi bi-envelope"></i> {{ property.owner.email }}</p>
         {% if user.is_authenticated and user != property.owner %}
-        <a href="{% url 'properties:send_message' property.owner.pk property.pk %}" class="btn btn-primary w-100 mb-2"><i class="bi bi-envelope"></i> Message Agent</a>
+        <a href="{% url 'properties:send_message_about' property.owner.pk property.pk %}" class="btn btn-primary w-100 mb-2"><i class="bi bi-envelope"></i> Message Agent</a>
         {% endif %}
     </div></div>
 
