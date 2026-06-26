@@ -23,5 +23,5 @@ def save_user_profile(sender, instance, **kwargs):
     Uses hasattr guard to prevent crash if signal fires
     before create_user_profile (race condition safety).
     """
-    if hasattr(instance, 'userprofile'):
-        instance.userprofile.save()
+    if hasattr(instance, 'profile'):
+        instance.profile.save()

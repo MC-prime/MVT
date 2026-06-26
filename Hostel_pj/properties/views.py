@@ -24,7 +24,7 @@ from django.contrib.auth.models import User
 from django.contrib import messages
 from django.db.models import Q, Count, Avg
 from django.db.models.functions import TruncDate
-from django.http import JsonResponse, HttpResponse
+from django.http import JsonResponse, HttpResponse, Http404
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from django.core.paginator import Paginator
@@ -63,10 +63,11 @@ def register_view(request):
         form = UserRegistrationForm(request.POST)
         if form.is_valid():
             user = form.save()
-            user.userprofile.role = form.cleaned_data['role']
+            profile = user.profile
+            profile.role = form.cleaned_data['role']
             if form.cleaned_data.get('phone'):
-                user.userprofile.phone = form.cleaned_data['phone']
-            user.userprofile.save()
+                profile.phone = form.cleaned_data['phone']
+            profile.save()
             login(request, user)
             messages.success(request, f"Welcome {user.first_name}! Your account is ready.")
             return redirect('properties:home')
@@ -217,8 +218,11 @@ def property_detail_view(request, pk):
     prop = get_object_or_404(
         Property.objects.select_related('property_type', 'owner', 'owner__profile')
         .prefetch_related('images', 'reviews', 'documents'),
-        pk=pk, is_approved=True
+        pk=pk
     )
+    if not prop.is_approved:
+        if not request.user.is_authenticated or (request.user != prop.owner and not request.user.profile.is_admin_user):
+            raise Http404("Property not found")
     record_property_view(prop, user=request.user if request.user.is_authenticated else None,
                          ip_address=get_client_ip(request))
     images = prop.images.all()
