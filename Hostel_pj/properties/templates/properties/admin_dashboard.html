@@ -22,6 +22,7 @@
     <td>
         <form method="POST" action="{% url 'properties:approve_listing' p.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-success"><i class="bi bi-check"></i> Approve</button></form>
         <form method="POST" action="{% url 'properties:reject_listing' p.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-danger"><i class="bi bi-x"></i> Reject</button></form>
+        <form method="POST" action="{% url 'properties:admin_delete_property' p.pk %}" class="d-inline" onsubmit="return confirm('Delete this listing permanently?')">{% csrf_token %}<button class="btn btn-sm btn-outline-dark"><i class="bi bi-trash"></i> Delete</button></form>
     </td>
 </tr>{% empty %}<tr><td colspan="6" class="text-center text-muted py-4">All clear!</td></tr>{% endfor %}</tbody></table></div>
 </div>
@@ -50,6 +51,25 @@
 </div>
 {% endfor %}</div>
 </div>
+</div>
+</div>
+
+<!-- All Listings Management -->
+<div class="col-12 mb-4">
+<div class="card shadow"><div class="card-header bg-dark text-white d-flex justify-content-between align-items-center"><h5 class="mb-0"><i class="bi bi-list-ul"></i> All Listings</h5><span class="badge bg-light text-dark">{{ stats.total_properties }}</span></div>
+<div class="table-responsive"><table class="table table-hover mb-0"><thead class="table-light"><tr><th>Property</th><th>Owner</th><th>Type</th><th>Price</th><th>City</th><th>Status</th><th>Approved</th><th>Actions</th></tr></thead>
+<tbody>{% for p in all_listings %}<tr>
+    <td><a href="{% url 'properties:property_detail' p.pk %}">{{ p.title|truncatewords:5 }}</a></td>
+    <td>{{ p.owner.username }}</td><td>{{ p.property_type|default:"N/A" }}</td><td>{{ p.price }}</td><td>{{ p.city }}</td>
+    <td><span class="badge {% if p.status == 'available' %}bg-success{% elif p.status == 'sold' %}bg-secondary{% else %}bg-info{% endif %}">{{ p.get_status_display }}</span></td>
+    <td>{% if p.is_approved %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-warning text-dark">No</span>{% endif %}</td>
+    <td>
+        {% if not p.is_approved %}
+        <form method="POST" action="{% url 'properties:approve_listing' p.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-success" title="Approve"><i class="bi bi-check"></i></button></form>
+        {% endif %}
+        <form method="POST" action="{% url 'properties:admin_delete_property' p.pk %}" class="d-inline" onsubmit="return confirm('Delete this listing permanently?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button></form>
+    </td>
+</tr>{% empty %}<tr><td colspan="8" class="text-center text-muted py-4">No listings yet.</td></tr>{% endfor %}</tbody></table></div>
 </div>
 </div>
 {% endblock %}

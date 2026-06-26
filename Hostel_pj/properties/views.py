@@ -347,8 +347,10 @@ def admin_dashboard_view(request):
     }
     recent_users = User.objects.select_related('profile').order_by('-date_joined')[:10]
     all_users = User.objects.select_related('profile').order_by('-date_joined')[:20]
+    all_listings = Property.objects.select_related('owner', 'property_type').order_by('-created_at')[:50]
     return render(request, 'properties/admin_dashboard.html', {
-        'pending_listings': pending, 'stats': stats, 'recent_users': recent_users, 'all_users': all_users,
+        'pending_listings': pending, 'stats': stats, 'recent_users': recent_users,
+        'all_users': all_users, 'all_listings': all_listings,
     })
 
 
@@ -404,6 +406,18 @@ def unsuspend_user_view(request, pk):
     target.is_active = True
     target.save()
     messages.success(request, f"User '{target.username}' has been reactivated.")
+    return redirect('properties:admin_dashboard')
+
+
+@login_required
+@admin_required
+@require_POST
+def admin_delete_property_view(request, pk):
+    """Admin can delete any property listing."""
+    prop = get_object_or_404(Property, pk=pk)
+    title = prop.title
+    prop.delete()
+    messages.success(request, f"'{title}' has been deleted.")
     return redirect('properties:admin_dashboard')
 
 

@@ -42,6 +42,7 @@ urlpatterns = [
     path('admin/listing/<uuid:pk>/reject/', views.reject_listing_view, name='reject_listing'),
     path('admin/user/<int:pk>/suspend/', views.suspend_user_view, name='suspend_user'),
     path('admin/user/<int:pk>/unsuspend/', views.unsuspend_user_view, name='unsuspend_user'),
+    path('admin/listing/<uuid:pk>/delete/', views.admin_delete_property_view, name='admin_delete_property'),
 
     # ── Favorites ─────────────────────────────────────────────
     path('property/<uuid:pk>/favorite/', views.toggle_favorite_view, name='toggle_favorite'),
